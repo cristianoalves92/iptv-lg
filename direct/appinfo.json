@@ -1,8 +1,8 @@
 {
   "id": "com.cristiano.sintoniza.direct",
-  "version": "0.12.0",
+  "version": "0.12.3",
   "vendor": "Cristiano",
-  "title": "Sintoniza Direto",
+  "title": "TV",
   "type": "web",
   "main": "index.html",
   "resolution": "1920x1080",
@@ -11,5 +11,6 @@
   "disableBackHistoryAPI": true,
   "requiredACG": [],
   "transparent": true,
-  "noSplashOnLaunch": true
+  "noSplashOnLaunch": true,
+  "iconColor": "#009b98"
 }

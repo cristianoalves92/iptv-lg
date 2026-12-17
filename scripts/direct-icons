@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+render() {
+  npx --yes --package=@resvg/resvg-js-cli@2.6.2-beta.1 resvg-js --fit-width "$1" artwork/sintoniza.svg "direct/$2.png"
+}
+render 80 icon
+render 130 largeIcon
