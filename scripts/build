@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+node --check src/app.js
+python3 scripts/icons.py
+npx --yes --package=@webos-tools/cli@3.2.6 ares-package src

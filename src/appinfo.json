@@ -1,0 +1,5 @@
+{
+ "id":"com.cristiano.sintoniza.c8","version":"0.1.0","vendor":"Cristiano",
+ "title":"Sintoniza","type":"web","main":"index.html","resolution":"1920x1080",
+ "icon":"icon.png","largeIcon":"largeIcon.png","disableBackHistoryAPI":true,"requiredACG":[]
+}

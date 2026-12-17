@@ -1,0 +1,35 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+const context={};
+for(const name of ['channels','sources'])vm.runInNewContext(fs.readFileSync('direct/'+name+'.js','utf8'),context);
+const {savedChannels,ChannelSources}=context;
+const names=['RTP 1 HD','RTP 1 Full HD','RTP 1','RTP Madeira','TVI Internacional','TVI Reality','Sport TV 1','Sport TV 1 Full HD','Sport TV 2','SIC Noticias','SIC','Sport TV +','RTP 1 ᴸᴼᵂ'];
+const streams=names.map((name,i)=>({channelName:'PT: '+name,channelId:'ip'+i,channelNumber:String(1000+i),iptv:true}));
+const list=ChannelSources.group(savedChannels,streams);
+const channel=n=>list.find(c=>+c.channelNumber===n);
+assert.deepEqual(Array.from(channel(1).sources,s=>s.channelNumber),['1','1001','1000','1002','1012']);
+assert.equal(channel(174).sources[1].channelId,'ip3');
+assert.equal(channel(4).sources.length,1);
+assert.equal(channel(131).sources[1].channelId,'ip5');
+assert.equal(channel(19).sources.length,2);
+assert.equal(channel(1006).sources.length,2);
+assert.equal(channel(1008).sources.length,1);
+assert.equal(channel(5).sources[1].channelId,'ip9');
+assert.equal(channel(3).sources[1].channelId,'ip10');
+assert.equal(ChannelSources.contains(channel(1),'ip0'),true);
+assert.equal(list.reduce((n,c)=>n+c.sources.length,0),savedChannels.length+names.length);
+assert.equal(savedChannels[0].sources,undefined);
+console.log('Canal único, prioridade, variantes, regionais, números e identificadores OK');
+const variants=['⚡ Benfica TV ⛑️','Benfica TV','Benfica TV HD','Benfica TV Full HD','Benfica TV ʰᵉᵛᶜ'].map((name,i)=>({
+  channelName:'PT: '+name,channelId:'btv'+i,channelNumber:String([1058,1094,1095,1096,1262][i]),iptv:true,logo:'logo'+i
+}));
+const btv=ChannelSources.group([],variants)[0];
+assert.equal(btv.channelNumber,'1058');
+assert.equal(btv.channelName,'Benfica TV');
+assert.equal(btv.sources[0].channelNumber,'1096');
+assert.equal(btv.logo,'logo3');
+assert.equal(btv.sources[4].channelNumber,'1058');
+assert.equal(ChannelSources.group([],variants.slice(0,1))[0].channelName,'Benfica TV');
+assert.equal(ChannelSources.group([],[{...variants[0],channelName:'PT: PPV 1 Full HD ⚽'}])[0].channelName,'PPV 1');
+assert.equal(ChannelSources.group([],[{...variants[0],channelName:'PT: Canal Açores FHD'}])[0].channelName,'Canal Açores');
+console.log('Nomes limpos e prioridade Full HD OK');

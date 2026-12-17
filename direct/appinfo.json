@@ -1,0 +1,15 @@
+{
+  "id": "com.cristiano.sintoniza.direct",
+  "version": "0.12.0",
+  "vendor": "Cristiano",
+  "title": "Sintoniza Direto",
+  "type": "web",
+  "main": "index.html",
+  "resolution": "1920x1080",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "disableBackHistoryAPI": true,
+  "requiredACG": [],
+  "transparent": true,
+  "noSplashOnLaunch": true
+}

@@ -1,0 +1,10 @@
+'use strict';
+var fs = require('fs');
+process.setgroups([]);
+process.setgid(99);
+process.setuid(99);
+var file = '/media/developer/apps/usr/palm/applications/com.cristiano.sintoniza.direct/live.json';
+var tmp = file + '.' + process.pid;
+var source = fs.readFileSync(__dirname+'/guide.json');
+fs.writeFileSync(tmp,source,{flag:'wx',mode:420});
+fs.renameSync(tmp,file);

@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+if [ "${SSH_ASKPASS_MODE:-}" = tv ]; then
+  exec node -e 'const d=require(process.env.HOME+"/.webos/ose/novacom-devices.json").find(d=>d.name==="tv" && d.host===process.env.SINTONIZA_HOST); process.stdout.write(d.password)'
+fi
+SINTONIZA_HOST=$(node scripts/device.cjs)
+export SINTONIZA_HOST
+export SSH_ASKPASS="$PWD/scripts/tv" SSH_ASKPASS_REQUIRE=force SSH_ASKPASS_MODE=tv
+exec ssh -o StrictHostKeyChecking=yes -o NumberOfPasswordPrompts=1 "root@$SINTONIZA_HOST" "$@"

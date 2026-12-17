@@ -1,0 +1,146 @@
+<style>
+main{width:min(95%,1140px);margin:38px auto}
+#tabs,.tools,.commit,.row,.fields,.summary{display:flex;align-items:center;gap:12px}
+#tabs{margin:18px 0 28px;border-bottom:1px solid #534338}
+#tabs button,.tools input,.tools select,.commit button,.row button,.row input,.fields input,.fields select{margin:0;width:auto}
+#tabs button{border:none;border-radius:0;background:transparent;color:#c7bbb0;padding:12px 0;margin-right:22px}
+#tabs button.active{box-shadow:0 2px #ffbc71;color:#ffbc71}
+#provider{max-width:680px}#editor [hidden],#provider[hidden],#editor[hidden]{display:none}
+#editor{--border:#41362e}
+.tools{flex-wrap:wrap;margin-bottom:16px}.tools input{flex:1;min-width:170px}
+.tools select{max-width:245px}#count{color:#ffcb90}
+.commit{position:sticky;top:0;background:#110e0cf7;z-index:2;padding:12px 0;flex-wrap:wrap}
+#notice{flex:1;font-size:14px;color:#edc598}
+.commit button.secondary,.row button{background:#2b231e;color:#ffe1bf;border:1px solid #574434}
+.row{border-top:1px solid var(--border);padding:10px 6px;min-height:72px}
+.row:hover,.expanded{background:#221b16}
+.row button{padding:7px 12px}.row button:hover,.secondary:hover{border-color:#ffbc71}
+.row .handle{cursor:grab;color:#ad9c8e;font-size:22px;padding:4px;user-select:none}
+.row input[type=number]{width:90px;padding:8px;font-variant-numeric:tabular-nums}
+.summary{flex:1;min-width:0;gap:6px;flex-wrap:wrap}
+.summary b{flex:1;overflow-wrap:anywhere;min-width:140px}
+.summary small{margin:0;font-size:13px;width:180px}
+.summary em{font-size:12px;padding:4px 10px;background:#33271c;color:#ffd299;border-radius:15px;width:108px;text-align:center;font-style:normal}
+.fields{padding:12px 26px 26px;flex-wrap:wrap;background:#221b16;align-items:flex-start}
+.fields label{flex:1 1 36%;min-width:200px;margin:0}
+.fields input,.fields select{display:block;width:100%;margin-top:5px}
+.row.muted .summary{opacity:.52}article.over{box-shadow:inset 0 3px #ffbc71}
+@media(max-width:740px){.summary small,.summary em,.row .handle{display:none}.summary b{min-width:60px}.row{gap:5px}.row input[type=number]{width:66px}.row button{padding:7px}.tools select{width:100%;max-width:none}.commit button{font-size:14px;padding:10px}#notice{flex-basis:100%}}
+</style>
+<div id="tabs"><button class="active" id="listTab">Grelha de canais</button><button id="sourceTab">Fontes IPTV</button></div>
+<div id="editor">
+<p>Arrasta os canais para mudar a ordem ou escreve um número para trocar posições. Em Editar podes alterar o nome, a categoria, o logótipo e a fonte principal.</p>
+<div class="tools"><input type="search" aria-label="Pesquisar canais" placeholder="Pesquisar nome ou número" id="filter"><select id="category" aria-label="Categoria"></select><select id="visibility" aria-label="Visibilidade"><option value="">Todos os canais</option><option value="show">Visíveis</option><option value="hide">Ocultos</option></select><span id="count"></span></div>
+<form autocomplete="off" action="/layout" method="post" id="layoutForm">
+<input type="hidden" name="token" value="TOKEN"><input type="hidden" id="output" name="layout">
+<div class="commit"><span id="notice">Mantém o menu da TV aberto.</span><button type="button" class="secondary" id="reset">Repor automática</button><button id="save">Guardar grelha</button></div>
+<div id="rows"></div><datalist id="categories"></datalist>
+</form>
+</div>
+<script nonce="NONCE">
+document.addEventListener('DOMContentLoaded',()=>{
+  const data=CATALOG;
+  const by=id=>document.getElementById(id);
+  const el=(parent,tag,text,cls)=>{
+    const x=document.createElement(tag);x.textContent=text||'';if(cls)x.className=cls;
+    parent.append(x);return x;
+  };
+  function button(parent,text,action){
+    const b=el(parent,'button',text);b.type='button';b.onclick=action;return b;
+  }
+  function tab(editor){
+    by('editor').hidden=!editor;by('provider').hidden=editor;
+    by('listTab').classList.toggle('active',editor);by('sourceTab').classList.toggle('active',!editor);
+    document.querySelector('h1').textContent=editor?'Organizar canais':'Fontes IPTV';
+  }
+  by('listTab').onclick=()=>tab(true);by('sourceTab').onclick=()=>tab(false);
+  tab(data.length>0 && !document.querySelector('#provider [role=alert]'));
+  let dragged,edit,dirty=false;
+  function changed(msg){
+    dirty=true;by('notice').textContent=msg||'Alterações por guardar';
+  }
+  function categories(){
+    const filter=by('category'),prev=filter.value;
+    filter.textContent=by('categories').textContent='';
+    filter.add(new Option('Todas as categorias',''));
+    [...new Set(data.map(c=>c.category))].sort().forEach(name=>{
+      filter.add(new Option(name,name));el(by('categories'),'option',name).value=name;
+    });
+    filter.value=prev;if(filter.selectedIndex<0)filter.selectedIndex=0;
+  }
+  function move(a,b){
+    if(!a||!b||a===b)return;
+    const slots=data.map(c=>c.number),to=data.indexOf(b);
+    data.splice(data.indexOf(a),1);data.splice(to,0,a);
+    data.forEach((c,i)=>c.number=slots[i]);changed();draw();
+  }
+  function details(parent,c){
+    const box=el(parent,'div','','fields');
+    function input(title,field,max){
+      const label=el(box,'label',title),node=el(label,'input');
+      node.value=c[field];node.maxLength=max;
+      node.oninput=()=>{c[field]=node.value;changed();};
+      return node;
+    }
+    input('Nome','name',120).required=true;
+    const cat=input('Categoria · escolhe ou escreve uma nova','category',48);
+    cat.required=true;cat.setAttribute('list','categories');cat.onchange=categories;
+    const logo=input('URL do logótipo · vazio para usar o original','logo',2048);
+    logo.type='url';logo.placeholder='https://…';
+    const pref=el(el(box,'label','Fonte principal'),'select');
+    pref.add(new Option('Automática · DVB primeiro',''));
+    c.options.forEach(o=>pref.add(new Option(o.label,o.id)));pref.value=c.primary;
+    pref.onchange=()=>{c.primary=pref.value;changed();};
+  }
+  function draw(){
+    const fragment=document.createDocumentFragment(),q=by('filter').value.toLowerCase().trim();
+    const cat=by('category').value,vis=by('visibility').value;
+    let count=0;
+    for(const c of data){
+      if(cat&&cat!==c.category || vis&&(vis==='hide')!==c.hidden ||
+        q&&![c.name,c.original,String(c.number)].some(v=>v.toLowerCase().includes(q)))continue;
+      count++;
+      const card=el(fragment,'article'),row=el(card,'div','','row');
+      row.classList.toggle('muted',c.hidden);row.classList.toggle('expanded',edit===c);
+      const handle=el(row,'span','⠿','handle');handle.draggable=true;handle.title='Arrastar para ordenar';
+      handle.ondragstart=e=>{dragged=c;e.dataTransfer.setData('text/plain',String(c.number));};
+      handle.ondragend=()=>{dragged=null;};
+      card.ondragover=e=>{if(dragged){e.preventDefault();card.classList.add('over');}};
+      card.ondragleave=()=>card.classList.remove('over');
+      card.ondrop=e=>{e.preventDefault();move(dragged,c);dragged=null;};
+      const n=el(row,'input');n.type='number';n.min=1;n.max=99999;n.value=c.number;n.required=true;
+      n.setAttribute('aria-label','Número de '+c.name);
+      n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();n.blur();}};
+      n.onchange=()=>{
+        if(!n.checkValidity()){n.value=c.number;return;}
+        const other=data.find(o=>o.number===Number(n.value));
+        if(other)other.number=c.number;
+        c.number=Number(n.value);data.sort((a,b)=>a.number-b.number);changed();draw();
+      };
+      const info=el(row,'div','','summary');
+      el(info,'b',c.name);el(info,'small',c.category);
+      const dvb=c.options.some(o=>o.label.startsWith('DVB'));
+      el(info,'em',dvb?(c.options.length>1?'DVB + IPTV':'DVB'):'IPTV');
+      button(row,c.hidden?'Mostrar':'Ocultar',()=>{c.hidden=!c.hidden;changed();draw();});
+      button(row,edit===c?'Fechar':'Editar',()=>{edit=edit===c?null:c;draw();});
+      if(edit===c)details(card,c);
+    }
+    by('rows').replaceChildren(fragment);by('count').textContent=count+' / '+data.length;
+  }
+  by('filter').oninput=by('category').onchange=by('visibility').onchange=draw;
+  by('reset').onclick=()=>{
+    if(confirm('Repor a numeração e os nomes automáticos, mostrar todos os canais e remover as preferências de fonte e logótipo?')){
+      by('output').value='reset';dirty=false;by('layoutForm').submit();
+    }
+  };
+  by('layoutForm').onsubmit=e=>{
+    if(!data.some(c=>!c.hidden)){e.preventDefault();changed('Mantém pelo menos um canal visível.');return;}
+    if(data.some(c=>!c.name.trim()||!c.category.trim()||c.logo&&!/^https?:\/\//i.test(c.logo))){
+      e.preventDefault();changed('Revê nomes, categorias e endereços dos logótipos.');return;
+    }
+    by('output').value=JSON.stringify(data.map(({options,original,...fields})=>fields));dirty=false;
+  };
+  window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue='';}};
+  categories();draw();
+});
+</script>

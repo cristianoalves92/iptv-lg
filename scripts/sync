@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+scripts/tv 'sleep 2 | luna-send -n 1 luna://com.webos.service.apiadapter/tv/getChannelList "{}"' | node -e '
+const fs = require("node:fs");
+const result = JSON.parse(fs.readFileSync(0,"utf8"));
+if (!result.returnValue || !result.channelList.length) throw Error("Lista indisponível");
+const channels = result.channelList.map(({channelNumber,channelName,channelId}) => ({channelNumber,channelName,channelId}));
+fs.writeFileSync("src/channels.js","var savedChannels = "+JSON.stringify(channels)+";\n");
+console.log(channels.length+" canais");'
+node - <<'JS'
+const fs = require('node:fs')
+const data = fs.readFileSync('src/channels.js','utf8')
+const channels = JSON.parse(data.trim().slice('var savedChannels = '.length,-1))
+for (const dir of ['direct','overlay']) fs.writeFileSync(dir+'/channels.js',data)
+fs.writeFileSync('epg/channels.json', JSON.stringify(channels.map(c=>c.channelId)))
+if (!fs.existsSync('direct/guide.js')) fs.writeFileSync('direct/guide.js','var guide = {};\n')
+if (!fs.existsSync('iptv-service/sources.json')) fs.writeFileSync('iptv-service/sources.json','[]\n')
+JS

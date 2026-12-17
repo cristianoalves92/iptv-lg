@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+base=/var/lib/webosbrew/sintoniza
+scripts/tv "mkdir -p $base && chmod 755 $base"
+for f in update.js channels.json publish.js loop.sh; do
+  scripts/tv "cd $base && cat > $f.new && chmod 644 $f.new && mv $f.new $f" < "epg/$f"
+done
+boot=/var/lib/webosbrew/init.d/65-sintoniza-guide
+scripts/tv "cat > $base/boot.new && chmod 755 $base/boot.new && mv $base/boot.new $boot && $boot" < epg/65-sintoniza-guide

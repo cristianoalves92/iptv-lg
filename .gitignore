@@ -1,0 +1,12 @@
+.DS_Store
+*.ipk
+.env*
+node_modules/
+*.local.json
+iptv-service/sources.json
+direct/guide.js
+direct/channels.js
+overlay/channels.js
+src/channels.js
+epg/channels.json
+prototype/Sintoniza.html
