@@ -80,10 +80,10 @@ function sourcePicker(onSelect){
   function open(channel,current){
     buttons=[];panel.textContent='';panel.hidden=false;
     text('header',channel.channelNumber+'　'+channel.channelName);
-    text('h2','Fonte de emissão');
+    text('h2',tr('Channel source'));
     pos=0;
     (channel.sources||[channel]).forEach(function(source,i){
-      var name=source.iptv?'IPTV　'+source.channelNumber+' · '+source.channelName.replace(/^PT:\s*/i,''):'DVB　 Antena / cabo';
+      var name=source.iptv?'IPTV　'+source.channelNumber+' · '+source.channelName.replace(/^PT:\s*/i,''):tr('DVB　 Antenna / cable');
       var b=text('button',name);
       if(source.channelId===current){pos=i;b.textContent+='　✓';}
       b.onmousemove=function(){focus(i);};
@@ -91,8 +91,8 @@ function sourcePicker(onSelect){
       buttons.push(b);
     });
     var primary=(channel.sources||[channel])[0];
-    text('p','Fonte principal · '+(primary.iptv?'IPTV '+primary.channelNumber:'DVB'));
-    text('footer','↑ ↓ Escolher　 OK Ver　 Voltar Fechar');
+    text('p',tr('Primary source · ')+(primary.iptv?'IPTV '+primary.channelNumber:'DVB'));
+    text('footer',tr('↑ ↓ Select　 OK Watch　 Back Close'));
     focus(pos);
   }
   return {open:open,close:close,visible:function(){return !panel.hidden;},key:function(k){

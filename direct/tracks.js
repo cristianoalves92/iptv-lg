@@ -36,10 +36,10 @@ function createTracks(call) {
     var item=options[selected], token=generation;
     if(!item || busy || item.active) return;
     busy=true;
-    notice.textContent='A aplicar…';
+    notice.textContent=tr('Applying…');
     function done(d){
       if(token!==generation)return;
-      if(!d.returnValue){busy=false;notice.textContent='A TV recusou a seleção. Tenta novamente.';return;}
+      if(!d.returnValue){busy=false;notice.textContent=tr('The TV rejected the selection. Try again.');return;}
       setTimeout(function(){if(token===generation)read(item);},450);
     }
     if(item.type==='audio') call('utp.channel/setAudioLanguage',{broadcastId:broadcast,audioLanguageId:item.id},done);
@@ -55,29 +55,29 @@ function createTracks(call) {
       options=[];
       panel.textContent='';
       add('header',channel.channelNumber+'　'+channel.channelName);
-      add('h2','Áudio e legendas');
-      add('label','IDIOMA DO ÁUDIO');
+      add('h2',tr('Audio and subtitles'));
+      add('label',tr('AUDIO LANGUAGE'));
       var voices=audio.audioLanguageList||[], captions=subs.subtitle||[];
       voices.forEach(function(a,i){
         var name=a.translatedAudioLanguageName||a.audioLanguageName;
-        if(!name || /^(audio|und|uad)$/i.test(name))name='Faixa '+(i+1);
-        option(name+(a.visualImpaired?' · Audiodescrição':''),a.audioLanguageId===audio.currentAudioLanguageId,'audio',a.audioLanguageId);
+        if(!name || /^(audio|und|uad)$/i.test(name))name=tr('Track ')+(i+1);
+        option(name+(a.visualImpaired?tr(' · Audio description'):''),a.audioLanguageId===audio.currentAudioLanguageId,'audio',a.audioLanguageId);
       });
-      if(!voices.length)add('p','Áudio indisponível');
-      add('label','LEGENDAS');
-      if(!subs.returnValue)add('p','Não foi possível consultar as legendas.');
-      else if(!captions.length)add('p','Esta emissão não anuncia legendas selecionáveis.');
+      if(!voices.length)add('p',tr('Audio unavailable'));
+      add('label',tr('SUBTITLES'));
+      if(!subs.returnValue)add('p',tr('Could not load subtitles.'));
+      else if(!captions.length)add('p',tr('No selectable subtitles on this broadcast.'));
       else {
-        option('Desativadas',subs.currentSubtitleId==null,'sub',null);
+        option(tr('Off'),subs.currentSubtitleId==null,'sub',null);
         captions.forEach(function(s){
-          var name=s.translatedSubtitleLanguage||s.subtitleLanguage||'Legendas';
-          option(name+(s.isTeletext?' · Teletexto':' · DVB')+(s.isHearingImpaired?' · Acessibilidade':''),s.subtitleId===subs.currentSubtitleId,'sub',s.subtitleId);
+          var name=s.translatedSubtitleLanguage||s.subtitleLanguage||tr('Subtitles');
+          option(name+(s.isTeletext?tr(' · Teletext'):' · DVB')+(s.isHearingImpaired?tr(' · Hearing impaired'):''),s.subtitleId===subs.currentSubtitleId,'sub',s.subtitleId);
         });
-        add('p','A seleção altera a definição de legendas da TV.');
+        add('p',tr('This changes the TV subtitle setting.'));
       }
-      notice=add('footer','↑ ↓ Escolher　 OK Aplicar　 Voltar Fechar');
+      notice=add('footer',tr('↑ ↓ Select　 OK Apply　 Back Close'));
       if(expected && !options.some(function(o){return o.active && o.type===expected.type && o.id===expected.id;}))
-        notice.textContent='A TV ainda não confirmou a seleção.';
+        notice.textContent=tr('Waiting for the TV to confirm.');
       focus(Math.min(selected,options.length-1));
     }
     call('utp.channel/getAudioLanguageList',{broadcastId:broadcast},function(d){audio=d;draw();});
@@ -88,7 +88,7 @@ function createTracks(call) {
     visible:function(){return !panel.hidden;},
     open:function(id,c){
       broadcast=id;channel=c;selected=0;
-      panel.textContent='A consultar a emissão…';
+      panel.textContent=tr('Checking broadcast…');
       panel.hidden=false;
       read();
     },

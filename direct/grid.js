@@ -6,21 +6,15 @@ function setLogo(node,channel){
   node.src=src;
 }
 function channelLogo(channel) {
-  if(channel.customLogo)return channel.customLogo;
-  var id=ChannelSources.identity(channel.sources && channel.sources[0] || channel);
-  var logos={rtp1:'1.png',rtp2:'2.png',rtpnoticias:'6.png',rtpmemoria:'17.png',
-    rtpmadeira:'174.png',rtpacores:'175.png',rtpafrica:'177.png',rtpmundo:'rtpmundo.png',
-    rtpzigzag:'rtpzigzag.png','sporttv+':'sporttv-mais.svg',sporttv:'sporttv.svg',sporttvnba:'sporttvnba.png'};
-  if(Object.prototype.hasOwnProperty.call(logos,id))return 'logos/'+logos[id];
-  if(/^sportt?v[1-7]$/.test(id))return 'logos/sporttv-'+id.slice(-1)+'.svg';
-  if(channel.iptv)return channel.logo||'icon.png';
-  var original=channel.originalNumber||channel.channelNumber;
-  return 'logos/'+original+(original==='180'?'.jpg':'.png');
+  var sources=channel.sources||[];
+  if(channel.customLogo || channel.logo)return channel.customLogo || channel.logo;
+  for(var i=0;i<sources.length;i++)if(sources[i].logo)return sources[i].logo;
+  return 'icon.png';
 }
 function createGrid(channels,select) {
   'use strict';
   var el=document.getElementById('grid'), mode=0, pos=0, point=0, ids=[];
-  var half=1800000, names=['Guia TV','Favoritos','Recentes','IPTV','DVB'];
+  var half=1800000, names=[];
   function load(key) {
     try {
       return JSON.parse(localStorage.getItem(key)||'[]').map(function(id){
@@ -51,16 +45,16 @@ function createGrid(channels,select) {
     if (point>now+half) from-=half;
     var to=from+half*4, date=new Date(point);
     el.textContent='';
-    var top=add(el,'header','SINTONIZA　 /　 '+names[mode].toUpperCase());
+    var top=add(el,'header','SINTONIZA　 /　 '+tr(names[mode]).toUpperCase());
     add(top,'time',date.getDate()+'/'+(date.getMonth()+1)+'　　 '+time(point));
     var chosen=channels[ids[pos]], items=chosen ? guide[chosen.channelId]||[] : [];
     var current=items.find(function(p){return p[0]<=point && point<p[1];});
     add(el,'h2',current ? time(current[0])+' – '+time(current[1])+'　'+current[2] :
-      chosen ? 'Sem programação para esta hora' : mode===1?'Usa a tecla verde no guia para adicionar favoritos':'Sem canais disponíveis');
+      chosen ? tr('No listings for this time') : mode===1?tr('Press Green in the guide to add favorites'):tr('No channels available'));
     add(el,'p',current && current[3] || '');
     var axis=add(el,'div','');
     axis.className='axis';
-    add(axis,'strong',ids.length ? (pos+1)+' / '+ids.length : '0 canais');
+    add(axis,'strong',ids.length ? (pos+1)+' / '+ids.length : tr('0 channels'));
     for(var t=from;t<to;t+=half) add(axis,'label',time(t));
     var first=Math.max(0,Math.min(pos-3,ids.length-7));
     ids.slice(first,first+7).forEach(function(id,n){
@@ -84,10 +78,10 @@ function createGrid(channels,select) {
       line.style.left=(point-from)*100/(to-from)+'%';
       row.onclick=function(){ select(id); };
     });
-    add(el,'footer','OK  Ver canal em direto　　 ← →  30 min　　 Verde · Favorito　　 Amarelo · Fonte　　 Azul · Lista　　 '+(mode===1?'CH ±  Reordenar':'Voltar  Sair'));
+    add(el,'footer',tr('OK  Watch live　　 ← →  30 min　　 Green · Favorite　　 Yellow · Source　　 Blue · List　　 ')+(mode===1?tr('CH ±  Reorder'):tr('Back  Exit')));
   }
   function open(id,filter) {
-    names=names.slice(0,5);
+    names=[tr('TV guide'),tr('Favorites'),tr('Recent'),'IPTV','DVB'];
     channels.forEach(function(c){if(c.category && names.indexOf(c.category)<0)names.push(c.category);});
     mode=filter<names.length?filter:0;
     ids=mode===1?fav:mode===2?recent:channels.map(function(c,i){return i;});

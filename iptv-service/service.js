@@ -100,18 +100,18 @@ require('./setup')(service,function(){
   if(!restored){restore();restored=true;}
   return sources;
 },function(list,active,done){
-  if(loading)return done('O guia está a atualizar. Tenta novamente dentro de alguns segundos.');
+  if(loading)return done('The guide is updating. Try again in a few seconds.');
   loading=true;
   collect(list,function(items){
     loading=false;
     if(!active())return;
-    if(Object.keys(items).length!==list.length)return done('Não consegui obter canais de todas as fontes. Mantive a configuração anterior.');
+    if(Object.keys(items).length!==list.length)return done('Some sources did not return channels. Your settings have not changed.');
     if(list.some(function(s,i){return s.xml && !Object.keys(items[i].events).length;}))
-      return done('O XMLTV indicado não devolveu programação para estes canais. Mantive a configuração anterior.');
+      return done('No XMLTV listings matched these channels. Your settings have not changed.');
     try{
       fs.writeFileSync('/sources.local.new',JSON.stringify(list),{mode:384});
       fs.renameSync('/sources.local.new','/sources.local.json');
-    }catch(e){return done('Não foi possível guardar as fontes na TV.');}
+    }catch(e){return done('Could not save sources on the TV.');}
     sources=list;cache=items;partial=false;local=true;stamp=Date.now();commit();
     done(null,list.reduce(function(n,s,i){return n+items[i].channels.length;},0));
   });
@@ -119,7 +119,7 @@ require('./setup')(service,function(){
 service.register('page',function(m){
   if(m.sender!=='com.cristiano.sintoniza.direct')return m.respond({returnValue:false,errorText:'Access denied'});
   if(!restored){restore();restored=true;}
-  if(!loading && m.payload.force){
+  if(!loading && sources.length && m.payload.force){
     readConfig();
     sync();
   }
@@ -129,5 +129,5 @@ service.register('page',function(m){
   page.forEach(function(c){Object.keys(cache).forEach(function(k){
     if(cache[k].events[c.channelId])events[c.channelId]=cache[k].events[c.channelId];
   });});
-  m.respond({returnValue:true,layout:offset===0?require('./layout').read():undefined,stamp:stamp,loading:loading,local:local,partial:partial || Object.keys(cache).length!==sources.length,total:rows.length,channels:page,events:events});
+  m.respond({returnValue:true,configured:sources.length>0,layout:offset===0?require('./layout').read():undefined,stamp:stamp,loading:loading,local:local,partial:partial || Object.keys(cache).length!==sources.length,total:rows.length,channels:page,events:events});
 });

@@ -1,4 +1,4 @@
 #!/bin/sh
 set -eu
-scripts/tv 'cd /var/lib/webosbrew/sintoniza && cat > listener.new && chmod 644 listener.new && mv listener.new listener.js' < guide-key/listener.js
+scripts/tv 'mkdir -p /var/lib/webosbrew/sintoniza && cd /var/lib/webosbrew/sintoniza && cat > listener.new && chmod 644 listener.new && mv listener.new listener.js' < guide-key/listener.js
 scripts/tv 'cd /var/lib/webosbrew/init.d && cat > 66-sintoniza-key.new && chmod 755 66-sintoniza-key.new && mv 66-sintoniza-key.new 66-sintoniza-key && ./66-sintoniza-key' < guide-key/66-sintoniza-key

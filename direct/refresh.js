@@ -9,13 +9,13 @@
       try {
         var result = JSON.parse(request.responseText);
         if (!result.channels || !(result.updated > loaded)) return;
-        savedChannels.forEach(function(c){
-          var entries = result.channels[c.channelId];
-          if (Array.isArray(entries) && entries.length) guide[c.channelId] = entries;
+        Object.keys(result.channels).forEach(function(id){
+          var entries = result.channels[id];
+          if (Array.isArray(entries) && entries.length) guide[id] = entries;
         });
         loaded = window.guideUpdated = result.updated;
         document.dispatchEvent(new Event('guideupdated'));
-      } catch(e) { console.warn('Guia indisponível'); }
+      } catch(e) { console.warn(tr('Guide unavailable')); }
     };
     request.send();
   }

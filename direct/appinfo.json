@@ -1,7 +1,7 @@
 {
   "id": "com.cristiano.sintoniza.direct",
-  "version": "0.12.5",
-  "vendor": "Cristiano",
+  "version": "1.0.0",
+  "vendor": "Sintoniza contributors",
   "title": "TV",
   "type": "web",
   "main": "index.html",

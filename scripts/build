@@ -1,5 +1,15 @@
 #!/bin/sh
 set -eu
-node --check src/app.js
-python3 scripts/icons.py
-npx --yes --package=@webos-tools/cli@3.2.6 ares-package src
+# Package only the explicitly listed runtime files.
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/direct" "$tmp/iptv-service" dist
+cp LICENSE "$tmp/direct/LICENSE"
+for f in appinfo.json icon.png largeIcon.png index.html tv.css language.js discover.js direct.js grid.js iptv.js lineup.js program.js refresh.js setup.js sources.js tracks.js; do
+  cp "direct/$f" "$tmp/direct/"
+done
+for f in LICENSE-sax pt-PT.json editor.html layout.js package.json parse.js sax.js service.js services.json setup.html setup.js; do
+  cp "iptv-service/$f" "$tmp/iptv-service/"
+done
+printf '[]\n' > "$tmp/iptv-service/sources.json"
+npx --yes --package=@webos-tools/cli@3.2.6 ares-package "$tmp/direct" "$tmp/iptv-service" -o dist

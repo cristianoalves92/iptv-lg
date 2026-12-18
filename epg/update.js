@@ -1,7 +1,7 @@
 'use strict';
 // Node 0.12 on webOS 4. Use only a fixed read-only Luna endpoint.
 var fs = require('fs'), execFile = require('child_process').execFile;
-var ids = require('./channels.json'), path = __dirname + '/guide.json';
+var ids = require('./stations.json').map(function(c){return c.channelId;}), path = __dirname + '/guide.json';
 var now = Date.now(), data = { updated:0, channels:{} }, count = 0;
 try { data = JSON.parse(fs.readFileSync(path,'utf8')); } catch(e) {}
 function stamp(t) { return new Date(t).toISOString().slice(0,19).replace(/[-T:]/g,','); }

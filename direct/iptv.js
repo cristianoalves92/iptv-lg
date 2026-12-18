@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  var fetching=false, dvb=savedChannels.slice();
+  var fetching=false, dvb=[];
   var video=document.getElementById('stream'), timeout, attempt=0;
   window.internetTV={
     stop:function(){
@@ -118,7 +118,7 @@
         try{r=JSON.parse(raw);}catch(e){return retry();}
         if(!r || !r.returnValue || Date.now()-started>120000)return retry();
         if(r.loading){boot();return setTimeout(page,1000);}
-        if(!r.channels.length)return retry();
+        if(!r.channels.length && r.configured!==false)return retry();
         if(r.layout)data.layout=r.layout;
         data.channels=data.channels.concat(r.channels);
         Object.assign(data.events,r.events);
@@ -129,7 +129,7 @@
         });
         publish(data);
         boot();
-        if(thenSync)return refresh(true);
+        if(thenSync && r.configured!==false)return refresh(true);
         if(r.partial)return retry();
         failures=0;
       };
@@ -144,6 +144,7 @@
     refresh(false);
   });
   window.startIPTV=function(start){
+    dvb=savedChannels.slice();
     startApp=start;
     setTimeout(boot,3500);
     // Show the saved lineup first, then fetch fresh channels and XMLTV.

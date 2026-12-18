@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+# Remove only this app's two optional startup hooks. Never alter other hooks.
+scripts/tv 'set -e
+cd /var/lib/webosbrew/init.d
+rm -f 65-sintoniza-guide 66-sintoniza-key
+sync'
+echo "Restart the TV fully to stop the two background processes."
+echo "The local guide snapshot is retained."

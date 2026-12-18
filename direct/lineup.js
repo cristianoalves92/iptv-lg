@@ -14,9 +14,9 @@ var Lineup = (function(){
     'caca e pesca':142,'globo news':156,'n/a':205
   };
   var ranges=[
-    [1,18,'Generalistas e notícias'],[19,49,'Desporto'],[50,69,'Infantis'],
-    [70,103,'Cinema e séries'],[104,118,'Música'],[119,149,'Documentários e lazer'],
-    [150,173,'Notícias internacionais'],[174,199,'Internacionais'],[200,999,'Outros']
+    [1,18,'General and news'],[19,49,'Sports'],[50,69,'Kids'],
+    [70,103,'Movies and series'],[104,118,'Music'],[119,149,'Documentaries and lifestyle'],
+    [150,173,'World news'],[174,199,'International'],[200,999,'Other']
   ];
   var catalog=[];
   function area(c){
@@ -35,7 +35,7 @@ var Lineup = (function(){
     var used=Object.create(null), remembered={}, previous={};
     try{previous=JSON.parse(localStorage.getItem('autoNumbers')||'{}');}catch(e){}
     function reserve(c,n){
-      if(c.number || !(n>0 && n<=99999) || used[n])return;
+      if(c.number || n%1 || !(n>0 && n<=99999) || used[n])return;
       used[n]=true;c.number=+n;
     }
     var rows=groups.map(function(c){
@@ -46,6 +46,7 @@ var Lineup = (function(){
     rows.forEach(function(r){if(!r.c.iptv)reserve(r,r.c.channelNumber);});
     rows.forEach(function(r){if(r.c.iptv)reserve(r,previous[r.key]);});
     rows.forEach(function(r){if(r.c.iptv)reserve(r,slots[r.c.channelName.toLowerCase()]);});
+    rows.forEach(function(r){if(r.c.iptv && +r.c.channelNumber<1000)reserve(r,Number(r.c.channelNumber));});
     catalog=[];
     rows.forEach(function(r){
       var c=r.c,p=r.pref,n;

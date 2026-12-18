@@ -91,3 +91,12 @@ main footer:hover{color:#ffb65c}
 #sources button{height:74px;padding:0 20px;font-size:25px}
 #sources p{font-size:23px;color:#d4c8bd}
 #sources footer{padding:0}
+
+#welcome{position:absolute;inset:0;top:0;right:0;bottom:0;left:0;padding:235px 450px;background:#110e0c;color:#fff4e5}
+#welcome h2{font:64px Georgia,serif;margin:36px 0}
+#welcome p{font-size:30px;line-height:1.55;color:#ddd4cc}
+#welcome button{background:#ffbc71;color:#201508;padding:20px 36px;border-radius:16px;font-size:28px}
+#welcome small{margin-left:40px;color:#ddd4cc}
+#language{float:right;width:auto;height:44px;color:#a6d3ff;font-size:23px}
+#language:hover{color:white}
+[hidden]{display:none!important}

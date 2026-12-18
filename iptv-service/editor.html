@@ -26,14 +26,19 @@ main{width:min(95%,1140px);margin:38px auto}
 .fields input,.fields select{display:block;width:100%;margin-top:5px}
 .row.muted .summary{opacity:.52}article.over{box-shadow:inset 0 3px #ffbc71}
 @media(max-width:740px){.summary small,.summary em,.row .handle{display:none}.summary b{min-width:60px}.row{gap:5px}.row input[type=number]{width:66px}.row button{padding:7px}.tools select{width:100%;max-width:none}.commit button{font-size:14px;padding:10px}#notice{flex-basis:100%}}
+.lookup{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.lookup button,.lookup input{width:auto;margin:0;padding:9px 14px}
+.lookup img{max-width:106px;max-height:46px;object-fit:contain}
+.lookup small{flex:1 1 100%;margin:0}
+.lookup button{display:inline-flex;align-items:center;gap:10px;background:#392c23;color:#fff4e5}
 </style>
-<div id="tabs"><button class="active" id="listTab">Grelha de canais</button><button id="sourceTab">Fontes IPTV</button></div>
+<div id="tabs"><button class="active" id="listTab">{{Channel lineup}}</button><button id="sourceTab">{{IPTV sources}}</button></div>
 <div id="editor">
-<p>Arrasta os canais para mudar a ordem ou escreve um número para trocar posições. Em Editar podes alterar o nome, a categoria, o logótipo e a fonte principal.</p>
-<div class="tools"><input type="search" aria-label="Pesquisar canais" placeholder="Pesquisar nome ou número" id="filter"><select id="category" aria-label="Categoria"></select><select id="visibility" aria-label="Visibilidade"><option value="">Todos os canais</option><option value="show">Visíveis</option><option value="hide">Ocultos</option></select><span id="count"></span></div>
+<p>{{Drag a channel to reorder it or enter a number to swap positions. Choose Edit to change its name, category, logo or primary source.}}</p>
+<div class="tools"><input type="search" aria-label="{{Search channels}}" placeholder="{{Search by name or number}}" id="filter"><select id="category" aria-label="{{Category}}"></select><select id="visibility" aria-label="{{Visibility}}"><option value="">{{All channels}}</option><option value="show">{{Visible}}</option><option value="hide">{{Hidden}}</option></select><span id="count"></span></div>
 <form autocomplete="off" action="/layout" method="post" id="layoutForm">
 <input type="hidden" name="token" value="TOKEN"><input type="hidden" id="output" name="layout">
-<div class="commit"><span id="notice">Mantém o menu da TV aberto.</span><button type="button" class="secondary" id="reset">Repor automática</button><button id="save">Guardar grelha</button></div>
+<div class="commit"><span id="notice">{{Keep the TV menu open.}}</span><button type="button" class="secondary" id="reset">{{Restore defaults}}</button><button id="save">{{Save lineup}}</button></div>
 <div id="rows"></div><datalist id="categories"></datalist>
 </form>
 </div>
@@ -51,18 +56,18 @@ document.addEventListener('DOMContentLoaded',()=>{
   function tab(editor){
     by('editor').hidden=!editor;by('provider').hidden=editor;
     by('listTab').classList.toggle('active',editor);by('sourceTab').classList.toggle('active',!editor);
-    document.querySelector('h1').textContent=editor?'Organizar canais':'Fontes IPTV';
+    document.querySelector('h1').textContent=editor?'{{Organize channels}}':'{{IPTV sources}}';
   }
   by('listTab').onclick=()=>tab(true);by('sourceTab').onclick=()=>tab(false);
   tab(data.length>0 && !document.querySelector('#provider [role=alert]'));
   let dragged,edit,dirty=false;
   function changed(msg){
-    dirty=true;by('notice').textContent=msg||'Alterações por guardar';
+    dirty=true;by('notice').textContent=msg||'{{Unsaved changes}}';
   }
   function categories(){
     const filter=by('category'),prev=filter.value;
     filter.textContent=by('categories').textContent='';
-    filter.add(new Option('Todas as categorias',''));
+    filter.add(new Option('{{All categories}}',''));
     [...new Set(data.map(c=>c.category))].sort().forEach(name=>{
       filter.add(new Option(name,name));el(by('categories'),'option',name).value=name;
     });
@@ -74,6 +79,57 @@ document.addEventListener('DOMContentLoaded',()=>{
     data.splice(data.indexOf(a),1);data.splice(to,0,a);
     data.forEach((c,i)=>c.number=slots[i]);changed();draw();
   }
+  // Only public catalogues are downloaded. Searches run on this device.
+  let directory;
+  function normalize(value){
+    return value.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'')
+      .replace(/^(pt|portugal)\s*[:|·-]\s*/,'').replace(/\s+(full\s*hd|hd|sd|fhd|uhd|4k)$/,'')
+      .replace(/\+/g,'plus').replace(/[^a-z0-9]/g,'');
+  }
+  async function loadDirectory(){
+    async function read(file){
+      const response=await fetch('https://iptv-org.github.io/api/'+file+'.json',{credentials:'omit',referrerPolicy:'no-referrer'});
+      if(!response.ok)throw Error();
+      return response.json();
+    }
+    const [channels,logos]=await Promise.all([read('channels'),read('logos')]);
+    const links=new Map();
+    for(const logo of logos){
+      if(!logo.in_use || !/^https:\/\//i.test(logo.url) || logo.feed)continue;
+      if(!links.has(logo.channel)||logo.format==='PNG')links.set(logo.channel,logo.url);
+    }
+    return channels.filter(c=>!c.closed && !c.is_nsfw && links.has(c.id)).map(c=>({
+      name:c.name,country:c.country,url:links.get(c.id),
+      keys:[c.id,c.name,...(c.alt_names||[])].map(normalize)
+    }));
+  }
+  function lookup(box,c,logo){
+    const row=el(box,'div','','lookup'),term=el(row,'input');
+    term.type='search';term.value=c.name;term.setAttribute('aria-label','{{Channel name or ID}}');
+    const find=button(row,'{{Find logo}}',search);
+    const note=el(row,'small','{{IPTV-org · Search locally. Previews load from external sites.}}');
+    const results=el(row,'div','','lookup');
+    term.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search();}};
+    async function search(){
+      const q=normalize(term.value);
+      if(!q||find.disabled)return;
+      find.disabled=true;results.replaceChildren();note.textContent='{{Loading logo directory…}}';
+      try{
+        const list=await (directory||(directory=loadDirectory()));
+        const matches=list.filter(c=>c.keys.some(k=>k.includes(q)));
+        matches.sort((a,b)=>Number(b.keys.includes(q))-Number(a.keys.includes(q))||a.name.length-b.name.length);
+        note.textContent=matches.length?'{{Choose a logo, then save the lineup.}}':'{{No match. Try a shorter name or enter a URL.}}';
+        for(const m of matches.slice(0,8)){
+          const item=button(results,m.name+' · '+m.country,()=>{
+            logo.value=c.logo=m.url;changed();note.textContent='{{Logo selected. Save the lineup to apply it.}}';
+          });
+          const img=el(item,'img');img.referrerPolicy='no-referrer';img.alt='';
+          img.onerror=()=>{item.disabled=true;item.style.opacity='.45';};img.src=m.url;
+        }
+      }catch(e){directory=null;note.textContent='{{Directory unavailable. Try again or enter a logo URL.}}';}
+      finally{find.disabled=false;}
+    }
+  }
   function details(parent,c){
     const box=el(parent,'div','','fields');
     function input(title,field,max){
@@ -82,14 +138,15 @@ document.addEventListener('DOMContentLoaded',()=>{
       node.oninput=()=>{c[field]=node.value;changed();};
       return node;
     }
-    input('Nome','name',120).required=true;
-    const cat=input('Categoria · escolhe ou escreve uma nova','category',48);
+    input('{{Name}}','name',120).required=true;
+    const cat=input('{{Category · select or enter a new one}}','category',48);
     cat.required=true;cat.setAttribute('list','categories');cat.onchange=categories;
-    const logo=input('URL do logótipo · vazio para usar o original','logo',2048);
+    const logo=input('{{Logo URL · leave blank for the original}}','logo',2048);
     logo.type='url';logo.placeholder='https://…';
-    const pref=el(el(box,'label','Fonte principal'),'select');
-    pref.add(new Option('Automática · DVB primeiro',''));
+    const pref=el(el(box,'label','{{Primary source}}'),'select');
+    pref.add(new Option('{{Automatic · DVB first}}',''));
     c.options.forEach(o=>pref.add(new Option(o.label,o.id)));pref.value=c.primary;
+    lookup(box,c,logo);
     pref.onchange=()=>{c.primary=pref.value;changed();};
   }
   function draw(){
@@ -102,14 +159,14 @@ document.addEventListener('DOMContentLoaded',()=>{
       count++;
       const card=el(fragment,'article'),row=el(card,'div','','row');
       row.classList.toggle('muted',c.hidden);row.classList.toggle('expanded',edit===c);
-      const handle=el(row,'span','⠿','handle');handle.draggable=true;handle.title='Arrastar para ordenar';
+      const handle=el(row,'span','⠿','handle');handle.draggable=true;handle.title='{{Drag to reorder}}';
       handle.ondragstart=e=>{dragged=c;e.dataTransfer.setData('text/plain',String(c.number));};
       handle.ondragend=()=>{dragged=null;};
       card.ondragover=e=>{if(dragged){e.preventDefault();card.classList.add('over');}};
       card.ondragleave=()=>card.classList.remove('over');
       card.ondrop=e=>{e.preventDefault();move(dragged,c);dragged=null;};
       const n=el(row,'input');n.type='number';n.min=1;n.max=99999;n.value=c.number;n.required=true;
-      n.setAttribute('aria-label','Número de '+c.name);
+      n.setAttribute('aria-label','{{Number for }}'+c.name);
       n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();n.blur();}};
       n.onchange=()=>{
         if(!n.checkValidity()){n.value=c.number;return;}
@@ -121,22 +178,22 @@ document.addEventListener('DOMContentLoaded',()=>{
       el(info,'b',c.name);el(info,'small',c.category);
       const dvb=c.options.some(o=>o.label.startsWith('DVB'));
       el(info,'em',dvb?(c.options.length>1?'DVB + IPTV':'DVB'):'IPTV');
-      button(row,c.hidden?'Mostrar':'Ocultar',()=>{c.hidden=!c.hidden;changed();draw();});
-      button(row,edit===c?'Fechar':'Editar',()=>{edit=edit===c?null:c;draw();});
+      button(row,c.hidden?'{{Show}}':'{{Hide}}',()=>{c.hidden=!c.hidden;changed();draw();});
+      button(row,edit===c?'{{Close}}':'{{Edit}}',()=>{edit=edit===c?null:c;draw();});
       if(edit===c)details(card,c);
     }
     by('rows').replaceChildren(fragment);by('count').textContent=count+' / '+data.length;
   }
   by('filter').oninput=by('category').onchange=by('visibility').onchange=draw;
   by('reset').onclick=()=>{
-    if(confirm('Repor a numeração e os nomes automáticos, mostrar todos os canais e remover as preferências de fonte e logótipo?')){
+    if(confirm('{{Restore automatic numbering and names, show all channels and clear source and logo preferences?}}')){
       by('output').value='reset';dirty=false;by('layoutForm').submit();
     }
   };
   by('layoutForm').onsubmit=e=>{
-    if(!data.some(c=>!c.hidden)){e.preventDefault();changed('Mantém pelo menos um canal visível.');return;}
+    if(!data.some(c=>!c.hidden)){e.preventDefault();changed('{{Keep at least one channel visible.}}');return;}
     if(data.some(c=>!c.name.trim()||!c.category.trim()||c.logo&&!/^https?:\/\//i.test(c.logo))){
-      e.preventDefault();changed('Revê nomes, categorias e endereços dos logótipos.');return;
+      e.preventDefault();changed('{{Check names, categories and logo URLs.}}');return;
     }
     by('output').value=JSON.stringify(data.map(({options,original,...fields})=>fields));dirty=false;
   };

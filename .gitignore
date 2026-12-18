@@ -10,3 +10,19 @@ overlay/channels.js
 src/channels.js
 epg/channels.json
 prototype/Sintoniza.html
+dist/
+direct/live.json
+direct/stations.json
+epg/*.json
+# Local artwork and early development experiments
+direct/logos/
+logos-sources.txt
+prototype/
+overlay/
+src/
+scripts/icons.py
+scripts/try-overlay
+scripts/check.mjs
+scripts/launch-mini
+scripts/test.cjs
+scripts/epg.mjs

@@ -2,6 +2,7 @@
 // Node 0.12 on webOS 4. A single pairing session, only while the TV panel is open.
 var http=require('http'), os=require('os'), crypto=require('crypto');
 var url=require('url'), query=require('querystring'), fs=require('fs');
+var pt=require('./pt-PT.json');
 var layout=require('./layout');
 var editor=fs.readFileSync(__dirname+'/editor.html','utf8');
 var template=fs.readFileSync(__dirname+'/setup.html','utf8');
@@ -28,7 +29,7 @@ function endpoint(value){
 function changes(d,old){
   var out=[];
   ['m3u','xtream'].forEach(function(kind){
-    var action=d[kind+'Action'], prev=old.filter(function(s){return kind==='m3u'?s.m3u:s.server;})[0];
+    var action=d[kind+t('Action')], prev=old.filter(function(s){return kind==='m3u'?s.m3u:s.server;})[0];
     if(action==='keep'){if(prev)out.push(prev);return;}
     if(action==='remove')return;
     if(action!=='replace')throw Error();
@@ -57,52 +58,58 @@ module.exports=function(service,getSources,save){
     s.sockets.slice().forEach(function(socket){socket.destroy();});
   }
   function page(s,req,res){
+    var language=s.language || (/^pt/i.test(req.headers['accept-language']||'')?'pt-PT':'en');
+    function t(key){return language==='pt-PT' && Object.prototype.hasOwnProperty.call(pt,key)?pt[key]:key;}
+    function localize(text){
+      return text.replace(/\{\{([^{}]+)\}\}/g,function(_,key){return t(key);});
+    }
     var nonce=crypto.randomBytes(18).toString('base64');
     function send(code,title,body){
       if(res.finished)return;
       res.writeHead(code,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Connection':'close',
         'Referrer-Policy':'same-origin','X-Content-Type-Options':'nosniff',
-        'Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"});
-      res.end(template.replace('TITLE',title).replace('BODY',function(){return body;}));
+        'Content-Security-Policy':"default-src 'none'; connect-src https://iptv-org.github.io; img-src https:; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"});
+      res.end(localize(template).replace('lang="en"','lang="'+language+'"').replace('TITLE',t(title)).replace('BODY',function(){return body;}));
     }
     function login(error){
-      send(error?403:200,'Ligar à televisão','<p>Introduz o código de seis dígitos que aparece no Sintoniza.</p>'+
-        (error?'<p role="alert">Código incorreto. Tenta novamente.</p>':'')+
-        '<form method="post" action="/pair" autocomplete="off"><label>Código da TV<input name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus></label><button>Continuar</button></form>');
+      send(error?403:200,t('Connect to TV'),'<p>'+t('Enter the six-digit code shown on your TV.')+'</p>'+
+        (error?'<p role="alert">'+t('Incorrect code. Try again.')+'</p>':'')+
+        '<form method="post" action="/pair" autocomplete="off"><label>'+t('TV code')+'<input name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus></label><label>'+t('Language')+'<select name="language"><option value="en">English</option><option value="pt-PT" '+(language==='pt-PT'?'selected':'')+'>Português (Portugal)</option></select></label><button>' +t('Continue')+'</button></form>');
     }
     function form(error){
       var sources=getSources();
       function group(k,label,fields){
         var prev=sources.filter(function(x){return k==='m3u'?x.m3u:x.server;})[0];
-        return '<fieldset><legend>'+label+'</legend><p>'+(prev?'Ativo · '+safe(url.parse(prev.m3u||prev.server).host):'Sem configuração')+'</p>'+
-        '<label>Ação<select name="'+k+'Action"><option value="keep">Manter como está</option><option value="replace">'+(prev?'Substituir':'Adicionar')+'</option>'+
-        (prev?'<option value="remove">Remover</option>':'')+'</select></label><div>'+fields+
-        '<label>URL XMLTV · opcional<input type="url" name="'+k+'Xml" placeholder="Detetar automaticamente"></label></div></fieldset>';
+        return '<fieldset><legend>'+label+'</legend><p>'+(prev?t('Active')+' · '+safe(url.parse(prev.m3u||prev.server).host):t('Not configured'))+'</p>'+
+        '<label>'+t('Action')+'<select name="'+k+'Action"><option value="keep">'+t('Keep current settings')+'</option><option value="replace">'+(prev?t('Replace'):t('Add'))+'</option>'+
+        (prev?'<option value="remove">'+t('Remove')+'</option>':'')+'</select></label><div>'+fields+
+        '<label>'+t('XMLTV URL · optional')+'<input type="url" name="'+k+'Xml" placeholder="'+t('Detect automatically')+'"></label></div></fieldset>';
       }
-      var ui=editor.replace('TOKEN',s.token).replace('NONCE',nonce).replace('CATALOG',function(){
+      var ui=localize(editor).replace('TOKEN',s.token).replace('NONCE',nonce).replace('CATALOG',function(){
         return JSON.stringify(s.catalog).replace(/</g,'\\u003c');
       });
-      send(200,'Fontes IPTV',ui+'<div id="provider">'+(error?'<p role="alert">'+safe(error)+'</p>':'')+
-        '<p>Os canais DVB mantêm-se. Os campos em branco não mostram os dados que já estão guardados.</p>'+
+      send(200,t('IPTV sources'),ui+'<div id="provider">'+(error?'<p role="alert">'+safe(t(error))+'</p>':'')+
+        '<p>'+t('DVB channels are preserved. Saved credentials are never displayed here.')+'</p>'+
         '<form method="post" action="/save" autocomplete="off"><input type="hidden" name="token" value="'+s.token+'">'+
-        group('m3u','Lista M3U','<label>URL da lista<input type="url" name="m3u" placeholder="http://servidor/lista.m3u"></label>')+
-        group('xtream','Xtream Codes','<label>Servidor<input type="url" name="server" placeholder="https://servidor:porta"></label><label>Utilizador<input name="username"></label><label>Palavra-passe<input name="password" type="password" autocomplete="new-password"></label><label>Formato<select name="format"><option value="m3u8">HLS</option><option value="ts">MPEG-TS</option></select></label>')+
-        '<p>Seleciona Adicionar ou Substituir para editar. Mantém o menu da TV aberto até terminar. A validação pode demorar um minuto.</p><button>Guardar e atualizar</button></form></div>');
+        group('m3u',t('M3U playlist'),'<label>'+t('Playlist URL')+'<input type="url" name="m3u" placeholder="http://server/playlist.m3u"></label>')+
+        group('xtream','Xtream Codes','<label>'+t('Server')+'<input type="url" name="server" placeholder="https://server:port"></label><label>'+t('Username')+'<input name="username"></label><label>'+t('Password')+'<input name="password" type="password" autocomplete="new-password"></label><label>'+t('Format')+'<select name="format"><option value="m3u8">HLS</option><option value="ts">MPEG-TS</option></select></label>')+
+        '<p>'+t('Choose Add or Replace to edit. Keep the TV menu open. Validation may take a minute.')+'</p><button>'+t('Save and refresh')+'</button></form></div>');
     }
-    if(s!==active || req.headers.host!==s.host || Date.now()>s.until)return send(403,'Sessão expirada','');
+    if(s!==active || req.headers.host!==s.host || Date.now()>s.until)return send(403,t('Session expired'),'');
     if(req.method==='GET' && req.url==='/')return login(false);
     if(req.method!=='POST'||req.headers.origin!=='http://'+s.host||
       !/^application\/x-www-form-urlencoded/.test(req.headers['content-type']||'') ||
-      !(+req.headers['content-length']>0 && +req.headers['content-length']<1048576))return send(403,'Pedido inválido','');
+      !(+req.headers['content-length']>0 && +req.headers['content-length']<1048576))return send(403,t('Invalid request'),'');
     var body='';
     req.on('data',function(chunk){body+=chunk;});
     req.on('end',function(){
       if(active!==s || Date.now()>s.until)return;
       var d=query.parse(body);
       if(req.url==='/pair'){
-        if(!s.pin)return send(403,'Sessão já ligada','Reabre o menu na TV para obter outro código.');
+        language=s.language=d.language==='pt-PT'?'pt-PT':'en';
+        if(!s.pin)return send(403,t('Already connected'),t('Reopen the TV menu to get a new code.'));
         if(s.pin!==d.pin){
-          if(++s.errors>=5){s.pin=null;s.state='blocked';return send(403,'Código bloqueado','Reabre o menu na televisão.');}
+          if(++s.errors>=5){s.pin=null;s.state='blocked';return send(403,t('Code locked'),t('Reopen the menu on your TV.'));}
           return login(true);
         }
         s.pin=null;s.token=crypto.randomBytes(24).toString('hex');s.state='paired';
@@ -110,19 +117,19 @@ module.exports=function(service,getSources,save){
       }
       if(req.url==='/layout' && s.token && d.token===s.token && s.state==='paired'){
         try{layout.save(s.catalog,d.layout,endpoint);}
-        catch(e){return send(400,'Grelha inválida','<p>Verifica os números, os endereços e os canais visíveis. A grelha anterior foi mantida.</p>');}
+        catch(e){return send(400,t('Invalid lineup'),'<p>'+t('Check numbers, URLs and visible channels. Your previous lineup is unchanged.')+'</p>');}
         s.token=null;s.state='layout';
-        return send(200,'Grelha guardada','<p>A televisão vai aplicar as alterações. Podes fechar esta janela.</p>');
+        return send(200,t('Lineup saved'),'<p>'+t('Your TV will apply the changes. You can close this window.')+'</p>');
       }
-      if(req.url!=='/save'||!s.token||d.token!==s.token||s.state!=='paired')return send(403,'Sessão inválida','');
+      if(req.url!=='/save'||!s.token||d.token!==s.token||s.state!=='paired')return send(403,t('Invalid session'),'');
       var proposed;
-      try{proposed=changes(d,getSources());}catch(e){return form('Verifica os endereços e as credenciais. Mantém pelo menos uma fonte.');}
+      try{proposed=changes(d,getSources());}catch(e){return form(t('Check URLs and credentials. Keep at least one source.'));}
       s.state='saving';
       save(proposed,function(){return s===active;},function(error,count){
         if(s!==active)return;
         if(error){s.state='paired';return form(error);}
         s.token=null;s.state='saved';
-        send(200,'Fontes guardadas','<p>'+count+' canais IPTV. A televisão vai atualizar a grelha. Podes fechar esta janela.</p>');
+        send(200,t('Sources saved'),'<p>'+count+''+t(' IPTV channels. Your TV will refresh the lineup. You can close this window.')+'</p>');
       });
     });
   }

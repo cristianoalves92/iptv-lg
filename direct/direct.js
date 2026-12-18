@@ -5,8 +5,8 @@
   var rows = [], pending = false, timer, session, playing = -1;
   var menu = document.querySelector('main'), banner = document.querySelector('aside');
   var status = document.querySelector('footer');
-  var hint = '← → Página　 OK Ver　 Verde · Áudio e legendas';
-  var setup=createSetup();
+  var setup=createSetup(), started=false, welcome=document.getElementById('welcome');
+  document.getElementById('pair').onclick=function(e){e.stopPropagation();openSetup();};
   var picker=sourcePicker(function(channel,source){
     var id=list.findIndex(function(item){return item.channelId===channel.channelId;});
     if(id>=0){
@@ -83,6 +83,11 @@
       return c.sources.reduce(function(m,s){return Math.max(m,s.channelNumber.length);},Math.max(n,c.channelNumber.length));
     },0);
     grid.refreshChannels(e.detail);
+    if(started && !e.detail.length && list.length){
+      welcome.hidden=true;
+      index=0;
+      tune();
+    }
     if(wasPlaying && playing<0 && !pending){index=0;tune();}
   });
   function openTracks(){
@@ -110,7 +115,7 @@
       var alias=(list[i].sources||[]).find(function(c){return c.iptv && c.channelNumber===number;});
       if(alias){index=i;tune(alias);return;}
     }
-    badge.textContent = 'Canal ' + number + ' indisponível';
+    badge.textContent = tr('Channel ') + number + tr(' unavailable');
     badge.hidden = false;
     digitTimer = setTimeout(cancelNumber,1800);
   }
@@ -203,7 +208,7 @@
         index=Math.max(0,target());
         menu.hidden=false;
         draw();
-        status.textContent='Sem emissão. OK para repetir ou amarelo para escolher a fonte.';
+        status.textContent=tr('No signal. Press OK to retry or Yellow to select a source.');
       }
       function watch(){
         if(!valid() || c.iptv || !choices.length)return;
@@ -247,7 +252,7 @@
         closeBroadcast();
         banner.hidden=menu.hidden=true;
         badge.hidden=false;
-        badge.textContent='IPTV　'+c.channelNumber+'　 A ligar…';
+        badge.textContent='IPTV　'+c.channelNumber+tr('　 Connecting…');
         internetTV.play(c,showChannel,fail);
         return;
       }
@@ -288,6 +293,7 @@
     else { if (playing >= 0) index = playing; tune(); }
   });
   function draw(refreshOnly) {
+    if(!list.length)return;
     start = Math.floor(index / size) * size;
     document.getElementById('count').textContent = (index + 1) + ' / ' + list.length;
     rows.forEach(function (row,i) {
@@ -300,12 +306,12 @@
         row.querySelector('strong').textContent = channel.channelName;
         var now = Date.now(), items = guide[channel.channelId] || [];
         var current = items.find(function(p){ return p[0] <= now && now < p[1]; });
-        row.querySelector('small').textContent = current ? current[2] : 'Sem informação';
+        row.querySelector('small').textContent = current ? current[2] : tr('No information');
         row.lastChild.textContent = start+i === playing ? '●' : '';
       }
     });
     renderProgramme(banner,list[index],true);
-    status.textContent = 'OK Ver　 ← → Página';
+    status.textContent = tr('OK Watch　 ← → Page');
     if (!refreshOnly) reset();
   }
   function updateVisibleGuide() {
@@ -336,7 +342,7 @@
     menu.hidden = false;
     draw();
   }
-  document.onclick = function(e){ if (!picker.visible() && !setup.visible() && !tracks.visible() && !grid.visible() && menu.hidden && !menu.contains(e.target) && !document.getElementById("grid").contains(e.target) && !pending) show(); };
+  document.onclick = function(e){ if (list.length && !picker.visible() && !setup.visible() && !tracks.visible() && !grid.visible() && menu.hidden && !menu.contains(e.target) && !document.getElementById("grid").contains(e.target) && !pending) show(); };
   // The C8 routes programme keys as PageUp/PageDown.
   function enableChannelKeys() {
     if (window.PalmSystem && PalmSystem.setKeyMask) {
@@ -362,7 +368,13 @@
     var k = e.key === 'Guide' ? 458 : e.keyCode;
     e.preventDefault();
     if (setup.visible()) {
-      if(k===461 || k===13)setup.close();
+      if(k===406)toggleLanguage();
+      else if(k===461 || k===13)setup.close();
+      return;
+    }
+    if (!list.length){
+      if(k===461)window.close();
+      else if(started && (k===13 || k===48 || k===96))openSetup();
       return;
     }
     if (!menu.hidden && !digits && (k===48 || k===96)) { openSetup(); return; }
@@ -418,12 +430,16 @@
       draw();
     }
   };
-  startIPTV(function(){
-  try {
-    var last = localStorage.getItem('lastChannel');
-    list.forEach(function(c,i){ if(ChannelSources.contains(c,last)) index=i; });
-  } catch(e) {}
-  draw();
-  tune();
+  discoverChannels(function(){
+    startIPTV(function(){
+      started=true;
+      if(!list.length){welcome.hidden=false;return;}
+      try {
+        var last = localStorage.getItem('lastChannel');
+        list.forEach(function(c,i){ if(ChannelSources.contains(c,last)) index=i; });
+      } catch(e) {}
+      draw();
+      tune();
+    });
   });
 }());

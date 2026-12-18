@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
-const context={};
-for(const name of ['channels','sources'])vm.runInNewContext(fs.readFileSync('direct/'+name+'.js','utf8'),context);
+const context={savedChannels:require("./fixtures.cjs"),};
+for(const name of ['sources'])vm.runInNewContext(fs.readFileSync('direct/'+name+'.js','utf8'),context);
 const {savedChannels,ChannelSources}=context;
 const names=['RTP 1 HD','RTP 1 Full HD','RTP 1','RTP Madeira','TVI Internacional','TVI Reality','Sport TV 1','Sport TV 1 Full HD','Sport TV 2','SIC Noticias','SIC','Sport TV +','RTP 1 ᴸᴼᵂ'];
 const streams=names.map((name,i)=>({channelName:'PT: '+name,channelId:'ip'+i,channelNumber:String(1000+i),iptv:true}));
@@ -19,7 +19,7 @@ assert.equal(channel(3).sources[1].channelId,'ip10');
 assert.equal(ChannelSources.contains(channel(1),'ip0'),true);
 assert.equal(list.reduce((n,c)=>n+c.sources.length,0),savedChannels.length+names.length);
 assert.equal(savedChannels[0].sources,undefined);
-console.log('Canal único, prioridade, variantes, regionais, números e identificadores OK');
+console.log('Grouping, priority, variants, regional feeds, numbers and IDs OK');
 const variants=['⚡ Benfica TV ⛑️','Benfica TV','Benfica TV HD','Benfica TV Full HD','Benfica TV ʰᵉᵛᶜ'].map((name,i)=>({
   channelName:'PT: '+name,channelId:'btv'+i,channelNumber:String([1058,1094,1095,1096,1262][i]),iptv:true,logo:'logo'+i
 }));
@@ -32,4 +32,4 @@ assert.equal(btv.sources[4].channelNumber,'1058');
 assert.equal(ChannelSources.group([],variants.slice(0,1))[0].channelName,'Benfica TV');
 assert.equal(ChannelSources.group([],[{...variants[0],channelName:'PT: PPV 1 Full HD ⚽'}])[0].channelName,'PPV 1');
 assert.equal(ChannelSources.group([],[{...variants[0],channelName:'PT: Canal Açores FHD'}])[0].channelName,'Canal Açores');
-console.log('Nomes limpos e prioridade Full HD OK');
+console.log('Display names and Full HD priority OK');
