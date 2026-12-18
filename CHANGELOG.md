@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Added six color themes for the TV interface with live preview, local storage and cancellation.
+- Added a Red button shortcut in the channel list. Red still switches to the previous channel during playback.
+
 ## 1.0.0 — release candidate
 
 - Added English and Portuguese (Portugal) interfaces and independent language selection on TV and web.

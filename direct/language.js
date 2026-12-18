@@ -1,4 +1,12 @@
 var portuguese={
+  "Red · Themes":"Vermelho · Temas",
+  "Color themes":"Temas de cores",
+  "Lagoon":"Lagoa",
+  "Midnight":"Meia-noite",
+  "Forest":"Floresta",
+  "Orchid":"Orquídea",
+  "↑ ↓ Preview　 OK Save　 Back Cancel":"↑ ↓ Pré-visualizar　 OK Guardar　 Voltar Cancelar",
+  "Could not save. Press Back to cancel.":"Não foi possível guardar. Voltar para cancelar.",
   "← → Page　 OK Watch　 Green · Audio and subtitles": "← → Página　 OK Ver　 Verde · Áudio e legendas",
   "Channel ": "Canal ",
   " unavailable": " indisponível",

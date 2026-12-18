@@ -7,6 +7,15 @@
   var status = document.querySelector('footer');
   var setup=createSetup(), started=false, welcome=document.getElementById('welcome');
   document.getElementById('pair').onclick=function(e){e.stopPropagation();openSetup();};
+  var themes=createThemes(function(){if(!document.hidden)draw();});
+  function openThemes(){
+    if(pending || menu.hidden || !list.length)return;
+    cancelNumber();
+    clearTimeout(timer);
+    banner.hidden=true;
+    themes.open();
+  }
+  document.getElementById('openThemes').onclick=function(e){e.stopPropagation();openThemes();};
   var picker=sourcePicker(function(channel,source){
     var id=list.findIndex(function(item){return item.channelId===channel.channelId;});
     if(id>=0){
@@ -289,7 +298,7 @@
     attempt();
   }
   document.addEventListener('visibilitychange',function(){
-    if (document.hidden) release();
+    if (document.hidden) {themes.cancel();release();}
     else { if (playing >= 0) index = playing; tune(); }
   });
   function draw(refreshOnly) {
@@ -315,7 +324,7 @@
     if (!refreshOnly) reset();
   }
   function updateVisibleGuide() {
-    if (pending || document.hidden || digits) return;
+    if (pending || document.hidden || digits || themes.visible()) return;
     if (grid.visible()) grid.refresh();
     else if (!menu.hidden) draw(true);
     else if (!banner.hidden && playing >= 0) renderProgramme(banner,list[playing],banner.className === 'detail');
@@ -356,7 +365,7 @@
   document.addEventListener('webOSRelaunch',function(){
     var params;
     try { params = JSON.parse(PalmSystem.launchParams); } catch(e) { return; }
-    if (picker.visible() || setup.visible() || !params || !params.toggleGuide || pending || document.hidden) return;
+    if (themes.visible() || picker.visible() || setup.visible() || !params || !params.toggleGuide || pending || document.hidden) return;
     // Chromium 53 on the C8 emits two relaunch events per request.
     if (Date.now() - lastGuideRequest < 350) return;
     lastGuideRequest = Date.now();
@@ -367,6 +376,11 @@
   document.onkeydown = function(e){
     var k = e.key === 'Guide' ? 458 : e.keyCode;
     e.preventDefault();
+    if(themes.visible()){
+      if(!e.repeat || (k>=37 && k<=40))themes.key(k);
+      return;
+    }
+    if(!menu.hidden && k===403){if(!e.repeat)openThemes();return;}
     if (setup.visible()) {
       if(k===406)toggleLanguage();
       else if(k===461 || k===13)setup.close();
