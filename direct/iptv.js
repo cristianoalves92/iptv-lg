@@ -80,77 +80,90 @@
     document.dispatchEvent(new CustomEvent('iptvupdated',{detail:before}));
     document.dispatchEvent(new Event('guideupdated'));
   }
-  var feedback=document.getElementById('sync');
-  function report(message){
-    feedback.textContent=message;
-    feedback.hidden=false;
-    setTimeout(function(){if(feedback.textContent===message)feedback.hidden=true;},6500);
-  }
-  function refresh(manual,forceSync){
-    if(fetching||document.hidden)return;
-    fetching=true;
-    var force=!!manual || !!forceSync;
-    if(manual)report('A atualizar IPTV…');
-    var data={channels:[],events:{}},started=Date.now(),bridge;
-    function retry(){
-      boot();
-      fetching=false;
-      if(manual)report('Falha ao atualizar. Verifica as fontes IPTV.');
-      setTimeout(function(){refresh(false,true);},180000);
-    }
-    function page(){
-      var b=bridge=new PalmServiceBridge();
-      var timer=setTimeout(function(){bridge=null;retry();},30000);
-      b.onservicecallback=function(raw){
-        if(b!==bridge)return;
-        clearTimeout(timer);
-        var r;
-        try{r=JSON.parse(raw);}catch(e){return retry();}
-        if(!r.returnValue || Date.now()-started>120000)return retry();
-        if(r.loading){boot();return setTimeout(page,1000);}
-        if(!r.channels.length || (manual && !r.local))return retry();
-        if(r.layout)data.layout=r.layout;
-        data.channels=data.channels.concat(r.channels);
-        Object.assign(data.events,r.events);
-        if(data.channels.length<r.total)return setTimeout(page,25);
-        fetching=false;
-        data.updated=Date.now();
-        data.channels.forEach(function(c){
-          if(!data.events[c.channelId] && guide[c.channelId])data.events[c.channelId]=guide[c.channelId];
-        });
-        publish(data);
-        if(manual)report((r.partial?'Uma fonte não respondeu. ':'')+data.channels.length+' canais IPTV · '+Object.keys(data.events).length+' com guia');
-        boot();
-        if(!manual && !forceSync && Date.now()-r.stamp>3*3600000)
-          setTimeout(function(){refresh(false,true);},2000);
-      };
-      b.call('luna://com.cristiano.sintoniza.direct.iptv/page',JSON.stringify({offset:data.channels.length,force:force}));
-      force=false;
-    }
-    page();
-  }
-  document.addEventListener('sourcesupdated',function(){
-    function reload(){
-      if(fetching)setTimeout(reload,1000);
-      else refresh(false);
-    }
-    reload();
-  });
-  var startApp;
+  var retryTimer, failures=0, generation=0, startApp;
   function boot(){
     if(!startApp)return;
     var start=startApp;
     startApp=null;
     start();
   }
+  function cancel(){
+    generation++;
+    clearTimeout(retryTimer);
+    fetching=false;
+  }
+  function refresh(forceSync,thenSync){
+    if(fetching || document.hidden)return;
+    clearTimeout(retryTimer);
+    fetching=true;
+    var token=++generation, force=forceSync;
+    var data={channels:[],events:{}},started=Date.now(),bridge;
+    function retry(){
+      if(token!==generation)return;
+      fetching=false;
+      boot();
+      if(thenSync)return refresh(true);
+      var delay=[10000,30000,60000,180000][Math.min(failures++,3)];
+      retryTimer=setTimeout(function(){refresh(true);},delay);
+    }
+    function page(){
+      if(token!==generation || document.hidden)return;
+      var b=bridge=new PalmServiceBridge();
+      var timer=setTimeout(function(){bridge=null;retry();},30000);
+      b.onservicecallback=function(raw){
+        if(token!==generation || b!==bridge)return;
+        clearTimeout(timer);
+        bridge=null;
+        var r;
+        try{r=JSON.parse(raw);}catch(e){return retry();}
+        if(!r || !r.returnValue || Date.now()-started>120000)return retry();
+        if(r.loading){boot();return setTimeout(page,1000);}
+        if(!r.channels.length)return retry();
+        if(r.layout)data.layout=r.layout;
+        data.channels=data.channels.concat(r.channels);
+        Object.assign(data.events,r.events);
+        if(data.channels.length<r.total)return setTimeout(page,25);
+        fetching=false;
+        data.channels.forEach(function(c){
+          if(!data.events[c.channelId] && guide[c.channelId])data.events[c.channelId]=guide[c.channelId];
+        });
+        publish(data);
+        boot();
+        if(thenSync)return refresh(true);
+        if(r.partial)return retry();
+        failures=0;
+      };
+      var payload={offset:data.channels.length,force:force};
+      force=false;
+      b.call('luna://com.cristiano.sintoniza.direct.iptv/page',JSON.stringify(payload));
+    }
+    page();
+  }
+  document.addEventListener('sourcesupdated',function(){
+    cancel();
+    refresh(false);
+  });
   window.startIPTV=function(start){
     startApp=start;
-
     setTimeout(boot,3500);
-    refresh(false);
-    setInterval(function(){refresh(false,true);},3*3600000);
-    document.addEventListener('visibilitychange',function(){
-      if(!document.hidden)refresh(false);
-    });
+    // Show the saved lineup first, then fetch fresh channels and XMLTV.
+    refresh(false,true);
+    var lastTick=Date.now();
+    function resume(){
+      lastTick=Date.now();
+      cancel();
+      failures=0;
+      if(!document.hidden)refresh(true);
+    }
+    document.addEventListener('visibilitychange',resume);
+    window.addEventListener('pageshow',function(e){if(e.persisted)resume();});
+    window.addEventListener('online',function(){if(failures)refresh(true);});
+    // A suspended web app can wake without a visibility change.
+    setInterval(function(){
+      var now=Date.now();
+      if(!document.hidden && now-lastTick>30000)resume();
+      lastTick=now;
+    },10000);
+    setInterval(function(){refresh(true);},3*3600000);
   };
 }());

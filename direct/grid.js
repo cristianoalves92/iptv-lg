@@ -7,6 +7,12 @@ function setLogo(node,channel){
 }
 function channelLogo(channel) {
   if(channel.customLogo)return channel.customLogo;
+  var id=ChannelSources.identity(channel.sources && channel.sources[0] || channel);
+  var logos={rtp1:'1.png',rtp2:'2.png',rtpnoticias:'6.png',rtpmemoria:'17.png',
+    rtpmadeira:'174.png',rtpacores:'175.png',rtpafrica:'177.png',rtpmundo:'rtpmundo.png',
+    rtpzigzag:'rtpzigzag.png','sporttv+':'sporttv-mais.svg',sporttv:'sporttv.svg',sporttvnba:'sporttvnba.png'};
+  if(Object.prototype.hasOwnProperty.call(logos,id))return 'logos/'+logos[id];
+  if(/^sportt?v[1-7]$/.test(id))return 'logos/sporttv-'+id.slice(-1)+'.svg';
   if(channel.iptv)return channel.logo||'icon.png';
   var original=channel.originalNumber||channel.channelNumber;
   return 'logos/'+original+(original==='180'?'.jpg':'.png');

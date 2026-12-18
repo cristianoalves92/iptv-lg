@@ -1,6 +1,7 @@
 'use strict';
 var Service=require('webos-service'),service=new Service('com.cristiano.sintoniza.direct.iptv',null,{idleTimer:45});
 var parse=require('./parse'),url=require('url'),fs=require('fs'),zlib=require('zlib');
+var partial=false;
 var sources=[],cache={},loading=false,stamp=0,local=false;
 function readConfig(){
   try{
@@ -45,12 +46,12 @@ function restore(){
   readConfig();
   try{
     var disk=JSON.parse(fs.readFileSync(cacheFile,'utf8'));
-    if(disk.version===1){cache=disk.cache;stamp=disk.stamp;}
+    if(disk.version===1){cache=disk.cache;stamp=disk.stamp;partial=!!disk.partial;}
   }catch(e){}
 }
 function commit(){
   if(!Object.keys(cache).length)return;
-  var text=JSON.stringify({version:1,stamp:stamp,cache:cache});
+  var text=JSON.stringify({version:1,stamp:stamp,partial:partial,cache:cache});
   if(Buffer.byteLength(text)>16000000)return;
   try{
     fs.writeFileSync(cacheFile+'.new',text,{mode:384});
@@ -84,13 +85,15 @@ function collect(list,done){
 function sync(){
   loading=true;
   collect(sources,function(items){
+    partial=Object.keys(items).length!==sources.length;
     Object.keys(items).forEach(function(k){
+      if(items[k].xml && !Object.keys(items[k].events).length)partial=true;
       if(!Object.keys(items[k].events).length && cache[k])items[k].events=cache[k].events;
       cache[k]=items[k];
     });
     loading=false;
-    stamp=Date.now();
-    commit();
+    if(!partial)stamp=Date.now();
+    if(Object.keys(items).length)commit();
   });
 }
 require('./setup')(service,function(){
@@ -109,14 +112,14 @@ require('./setup')(service,function(){
       fs.writeFileSync('/sources.local.new',JSON.stringify(list),{mode:384});
       fs.renameSync('/sources.local.new','/sources.local.json');
     }catch(e){return done('Não foi possível guardar as fontes na TV.');}
-    sources=list;cache=items;local=true;stamp=Date.now();commit();
+    sources=list;cache=items;partial=false;local=true;stamp=Date.now();commit();
     done(null,list.reduce(function(n,s,i){return n+items[i].channels.length;},0));
   });
 });
 service.register('page',function(m){
   if(m.sender!=='com.cristiano.sintoniza.direct')return m.respond({returnValue:false,errorText:'Access denied'});
   if(!restored){restore();restored=true;}
-  if(!loading && (m.payload.force || (!stamp && !Object.keys(cache).length))){
+  if(!loading && m.payload.force){
     readConfig();
     sync();
   }
@@ -126,5 +129,5 @@ service.register('page',function(m){
   page.forEach(function(c){Object.keys(cache).forEach(function(k){
     if(cache[k].events[c.channelId])events[c.channelId]=cache[k].events[c.channelId];
   });});
-  m.respond({returnValue:true,layout:offset===0?require('./layout').read():undefined,stamp:stamp,loading:loading,local:local,partial:Object.keys(cache).length!==sources.length,total:rows.length,channels:page,events:events});
+  m.respond({returnValue:true,layout:offset===0?require('./layout').read():undefined,stamp:stamp,loading:loading,local:local,partial:partial || Object.keys(cache).length!==sources.length,total:rows.length,channels:page,events:events});
 });
