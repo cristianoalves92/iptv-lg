@@ -1,0 +1,16 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const app = require('../direct/appinfo.json')
+const { manifest, stage } = require('./homebrew.cjs')
+const m = manifest(Buffer.from('abc'))
+assert.equal(m.ipkHash.sha256, 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad')
+assert.equal(m.ipkSize, 3)
+assert.equal(m.ipkUrl, m.sourceUrl + '/releases/download/v' + app.version + '/' + app.id + '_' + app.version + '_all.ipk')
+assert.throws(() => stage('dist', 'v0.invalid'), /Release tag/)
+const listing = fs.readFileSync('homebrew/packages/' + app.id + '.yml', 'utf8')
+for (const line of ['title: ' + m.title, 'iconUri: ' + m.iconUri,
+  'manifestUrl: ' + m.sourceUrl + '/releases/latest/download/' + app.id + '.manifest.json',
+  'shortDescription: ' + m.appDescription]) assert.ok(listing.split('\n').includes(line), line)
+for (const asset of [m.iconUri, ...listing.matchAll(/- url: (\S+)/g)].map(x => typeof x === 'string' ? x : x[1]))
+  assert.ok(fs.statSync(new URL(asset).pathname.split('/master/')[1]).size)
+console.log('Homebrew listing, version guard, asset URLs and checksums OK')

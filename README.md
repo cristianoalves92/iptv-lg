@@ -206,7 +206,7 @@ The normal IPK installation leaves Homebrew startup hooks unchanged. See [setup 
 
 ## Homebrew Channel
 
-The proposed catalog name is **Sintoniza**. The launcher shows **TV**. Catalog submission is pending. Until approval, use the IPK installation steps above. See the [Homebrew release guide](https://github.com/cristianoalves92/iptv-lg/blob/codex/homebrew-release/homebrew/README.md) for local packaging, checksums, release drafts and submission.
+The proposed catalog name is **Sintoniza**. The launcher shows **TV**. Catalog submission is pending. Until approval, use the IPK installation steps above. See the [Homebrew release guide](homebrew/README.md) for local packaging, checksums, release drafts and submission.
 
 ## Build and test
 
