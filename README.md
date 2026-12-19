@@ -8,6 +8,14 @@ A live TV app for LG webOS that combines antenna or cable channels with IPTV in 
 
 [Install](#install) · [Pair a browser](#pair-a-browser) · [M3U](#m3u-and-xmltv) · [Xtream](#xtream-codes) · [Lineup](#organize-the-lineup) · [Guide](#tv-guide) · [Themes](#color-themes) · [Troubleshooting](#troubleshooting)
 
+## DVB screenshots
+
+These captures show a broadcast channel on an LG OLED55C8PLA running webOS 4.4.3. The video layer appears black because the TV renders it separately.
+
+| Now playing and up next | Broadcast audio and subtitles |
+| --- | --- |
+| [![Current broadcast and next show](docs/tv/banner.png)](docs/tv/banner.png) | [![Audio language and DVB subtitle options](docs/tv/tracks.png)](docs/tv/tracks.png) |
+
 ## Compatibility
 
 The 1.2.2 TV interface was tested on a rooted LG OLED55C8PLA running webOS 4 (firmware **5.50.70**). The TV loaded the combined DVB and IPTV lineup and all six theme palettes. Preview, save and cancel were tested in English and Portuguese using simulated TV services in a browser. Other models and firmware versions may restrict tuner access, playback or remote keys. This is an independent project with no affiliation to LG.

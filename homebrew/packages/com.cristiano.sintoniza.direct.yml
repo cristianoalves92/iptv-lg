@@ -28,3 +28,7 @@ screenshots:
     caption: Program guide with sample channels and listings
   - url: https://raw.githubusercontent.com/cristianoalves92/iptv-lg/master/docs/themes.png
     caption: Color theme preview and channel list
+  - url: https://raw.githubusercontent.com/cristianoalves92/iptv-lg/master/docs/tv/banner.png
+    caption: DVB program banner on an LG C8 with the video layer omitted
+  - url: https://raw.githubusercontent.com/cristianoalves92/iptv-lg/master/docs/tv/tracks.png
+    caption: Broadcast audio and DVB subtitles on an LG C8
