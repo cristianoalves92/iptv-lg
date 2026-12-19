@@ -1,6 +1,6 @@
 # Homebrew Channel distribution
 
-The catalog name is **Sintoniza**. The LG launcher label is **TV**. Keep the existing application ID for upgrades. The package contains an empty source list. Install the optional root helpers separately only on a compatible TV.
+The catalog name is **Sintoniza**. The LG launcher label is **TV**. Use `io.github.cristianoalves92.sintoniza` for all catalog upgrades. The original `v1.2.3` tag builds the legacy ID. The Homebrew edition is built from the separate source revision linked in the release notes. The package contains an empty source list. Install the optional root helpers separately only on a compatible TV.
 
 ## Local release check
 
@@ -22,7 +22,7 @@ The version argument must match `direct/appinfo.json`. The output directory cont
 3. After approval to release, push a matching version tag from the reviewed commit. For version 1.2.3 use `git tag -a v1.2.3 -m "Sintoniza 1.2.3"` and `git push origin v1.2.3`. The package workflow builds and attaches all three files to a **draft**. Ordinary pushes only create a workflow artifact.
 4. Download the draft assets and verify their checksums. Test the draft IPK on the target TV. Review release notes and publish the draft as the latest stable release when ready.
 5. Run `node scripts/check-homebrew.cjs` to verify public access without GitHub credentials. A draft or private release cannot pass this step.
-6. In a fork of [webosbrew/apps-repo](https://github.com/webosbrew/apps-repo), copy only [the listing](packages/com.cristiano.sintoniza.direct.yml) into the upstream `packages/` directory. Open a pull request using [the prepared text](submission.md). The maintainers review catalog submissions.
+6. In a fork of [webosbrew/apps-repo](https://github.com/webosbrew/apps-repo), copy only [the listing](packages/io.github.cristianoalves92.sintoniza.yml) into the upstream `packages/` directory. Open a pull request using [the prepared text](submission.md). The maintainers review catalog submissions.
 
 ## Updates
 

@@ -3,6 +3,6 @@
 set -eu
 code=$(cat epg/stations.js)
 case "$code" in *"'"*) echo "Unexpected single quote in stations.js" >&2; exit 1;; esac
-scripts/tv "cd /media/developer/apps/usr/palm/applications/com.cristiano.sintoniza.direct || exit 1
+scripts/tv "cd /media/developer/apps/usr/palm/applications/io.github.cristianoalves92.sintoniza || exit 1
 sleep 2 | luna-send -w 5000 -n 1 luna://com.webos.service.apiadapter/tv/getChannelList '{}' | node -e 'process.setgroups([]);process.setgid(99);process.setuid(99);
 $code'"

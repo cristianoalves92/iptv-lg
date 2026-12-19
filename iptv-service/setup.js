@@ -134,7 +134,7 @@ module.exports=function(service,getSources,save){
     });
   }
   service.register('setup',function(m){
-    if(m.sender!=='com.cristiano.sintoniza.direct')return m.respond({returnValue:false});
+    if(m.sender!=='io.github.cristianoalves92.sintoniza')return m.respond({returnValue:false});
     var cmd=m.payload.command;
     if(cmd==='close'){stop();return m.respond({returnValue:true});}
     function status(){

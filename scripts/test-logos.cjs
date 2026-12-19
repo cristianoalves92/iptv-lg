@@ -4,7 +4,7 @@ const root=fs.mkdtempSync(path.join(os.tmpdir(),'logo-test-'))
 const logo=fs.readFileSync('direct/icon.png')
 let requests=0,handler
 const register=load=>install({register(_,fn){handler=fn}},root,load)
-const read=(url,sender='com.cristiano.sintoniza.direct')=>new Promise(respond=>handler({sender,payload:{url},respond}))
+const read=(url,sender='io.github.cristianoalves92.sintoniza')=>new Promise(respond=>handler({sender,payload:{url},respond}))
 ;(async()=>{
   const url='https://example.test/one.png'
   register((_,cb)=>{requests++;setImmediate(()=>cb(logo))})

@@ -1,7 +1,7 @@
 #!/bin/sh
 scripts/tv '
 ls-monitor -f com.webos.service.utp.broadcast & p=$!
-for id in com.cristiano.sintoniza.direct com.webos.app.livetv; do
+for id in io.github.cristianoalves92.sintoniza com.webos.app.livetv; do
 sleep 1 | luna-send -n 1 luna://com.webos.applicationManager/launch "{\"id\":\"$id\"}"
 sleep 2
 done

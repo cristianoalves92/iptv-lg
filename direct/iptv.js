@@ -139,7 +139,7 @@
       };
       var payload={offset:data.channels.length,force:force,startup:!!startApp};
       force=false;
-      b.call('luna://com.cristiano.sintoniza.direct.iptv/page',JSON.stringify(payload));
+      b.call('luna://io.github.cristianoalves92.sintoniza.iptv/page',JSON.stringify(payload));
     }
     page();
   }

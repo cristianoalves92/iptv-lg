@@ -99,7 +99,7 @@
     menu.hidden=banner.hidden=true;
     grid.open(id,mode);
   }
-  var requests = [], appId = 'com.cristiano.sintoniza.direct';
+  var requests = [], appId = 'io.github.cristianoalves92.sintoniza';
   var trace = window.playbackTrace = [];
   function media(method, params, done) {
     params.appId = appId;

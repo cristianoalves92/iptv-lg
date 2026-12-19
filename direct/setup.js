@@ -41,7 +41,7 @@ function createSetup(){
       text.textContent=tr('No response. Close this menu and try again.');
       code.textContent=address.textContent=label.textContent='';
     },12000);
-    b.call('luna://com.cristiano.sintoniza.direct.iptv/setup',JSON.stringify({command:command,catalog:command==='open'?Lineup.catalog():undefined}));
+    b.call('luna://io.github.cristianoalves92.sintoniza.iptv/setup',JSON.stringify({command:command,catalog:command==='open'?Lineup.catalog():undefined}));
   }
   function close(){
     if(el.hidden)return;

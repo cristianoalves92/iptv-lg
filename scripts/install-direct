@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
 scripts/build
-scripts/tv 'dir=$(mktemp -d /tmp/sintoniza.XXXXXX) || exit; cat > "$dir/direct.ipk"; sleep 3 | luna-send-pub -w 2800 -i luna://com.webos.appInstallService/dev/install "{\"id\":\"com.ares.defaultName\",\"ipkUrl\":\"$dir/direct.ipk\",\"subscribe\":true}"' < "dist/com.cristiano.sintoniza.direct_$(node -p "require('./direct/appinfo.json').version")_all.ipk" | grep '"statusValue":30'
+scripts/tv 'dir=$(mktemp -d /tmp/sintoniza.XXXXXX) || exit; cat > "$dir/direct.ipk"; sleep 3 | luna-send-pub -w 2800 -i luna://com.webos.appInstallService/dev/install "{\"id\":\"com.ares.defaultName\",\"ipkUrl\":\"$dir/direct.ipk\",\"subscribe\":true}"' < "dist/io.github.cristianoalves92.sintoniza_$(node -p "require('./direct/appinfo.json').version")_all.ipk" | grep '"statusValue":30'
 scripts/sync || echo 'Tuner discovery failed. IPTV setup is still available.' >&2
 scripts/tv 'if test -f /var/lib/webosbrew/sintoniza/guide.json; then node /var/lib/webosbrew/sintoniza/publish.js; fi'

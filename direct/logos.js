@@ -23,7 +23,7 @@ var LogoStore=(function(){
       try{result=JSON.parse(raw);}catch(e){return finish(null);}
       finish(result.returnValue && result.src);
     };
-    bridge.call('luna://com.cristiano.sintoniza.direct.iptv/'+(method||'logo'),JSON.stringify({url:url}));
+    bridge.call('luna://io.github.cristianoalves92.sintoniza.iptv/'+(method||'logo'),JSON.stringify({url:url}));
   }
   return {request:request};
 }());

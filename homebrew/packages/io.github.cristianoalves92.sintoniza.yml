@@ -1,6 +1,6 @@
 title: Sintoniza
 iconUri: https://raw.githubusercontent.com/cristianoalves92/iptv-lg/master/direct/largeIcon.png
-manifestUrl: https://github.com/cristianoalves92/iptv-lg/releases/latest/download/com.cristiano.sintoniza.direct.manifest.json
+manifestUrl: https://github.com/cristianoalves92/iptv-lg/releases/latest/download/io.github.cristianoalves92.sintoniza.manifest.json
 category: streaming
 pool: main
 shortDescription: Browse DVB and authorized IPTV channels in one live TV guide.
@@ -18,7 +18,7 @@ description: |
   Online poster lookup sends selected program titles to Cinemeta by default.
   Press **Green** in setup to disable it.
 
-  Tested on a rooted LG OLED55C8PLA running webOS 4.4.3. Tuner access varies
+  Earlier builds were tested on a rooted LG OLED55C8PLA running webOS 4.4.3. Tuner access varies
   by firmware. The optional root-only DVB guide and GUIDE key helpers are
   installed separately. The IPK does not change boot settings.
 

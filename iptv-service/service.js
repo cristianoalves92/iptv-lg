@@ -1,5 +1,5 @@
 'use strict';
-var Service=require('webos-service'),service=new Service('com.cristiano.sintoniza.direct.iptv',null,{idleTimer:45});
+var Service=require('webos-service'),service=new Service('io.github.cristianoalves92.sintoniza.iptv',null,{idleTimer:45});
 var parse=require('./parse'),url=require('url'),fs=require('fs'),zlib=require('zlib');
 var partial=false;
 var sources=[],cache={},loading=false,stamp=0,local=false;
@@ -117,7 +117,7 @@ require('./setup')(service,function(){
   });
 });
 service.register('page',function(m){
-  if(m.sender!=='com.cristiano.sintoniza.direct')return m.respond({returnValue:false,errorText:'Access denied'});
+  if(m.sender!=='io.github.cristianoalves92.sintoniza')return m.respond({returnValue:false,errorText:'Access denied'});
   if(!restored){restore();restored=true;}
   if(!loading && sources.length && m.payload.force){
     readConfig();

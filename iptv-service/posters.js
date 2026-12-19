@@ -40,7 +40,7 @@ module.exports=function(service,get){
   var recent=[],active=0;
   service.register('artwork',function(m){
     var p=m.payload||{},title=p.title,year=p.year||'',types=p.series?['series']:p.movie?['movie']:['movie','series'];
-    if(m.sender!=='com.cristiano.sintoniza.direct'||typeof title!=='string'||title.length<2||title.length>100||!/^(?:\d{4})?$/.test(year))
+    if(m.sender!=='io.github.cristianoalves92.sintoniza'||typeof title!=='string'||title.length<2||title.length>100||!/^(?:\d{4})?$/.test(year))
       return m.respond({returnValue:false});
     var key=JSON.stringify([title,year,types]),now=Date.now();
     for(var i=0;i<recent.length;i++)if(recent[i].key===key && recent[i].until>now)return m.respond(recent[i].data);

@@ -1,7 +1,7 @@
 'use strict';
 // Node 0.12. Observe foreground transitions only. No raw remote input.
 var spawn = require('child_process').spawn;
-var app = 'com.cristiano.sintoniza.direct', menu = 'com.webos.app.livemenu';
+var app = 'io.github.cristianoalves92.sintoniza', menu = 'com.webos.app.livemenu';
 var pending = false, previous = false, timeout;
 function request(method, params, stream) {
   var args = stream ? ['-i'] : ['-w','1500','-n','1'];

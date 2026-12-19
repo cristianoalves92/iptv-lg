@@ -91,7 +91,7 @@ module.exports=function(service,dir,load,method){
   }
   service.register(method||'logo',function(m){
     var address=m.payload.url;
-    if(m.sender!=='com.cristiano.sintoniza.direct'||!valid(address))return m.respond({returnValue:false});
+    if(m.sender!=='io.github.cristianoalves92.sintoniza'||!valid(address))return m.respond({returnValue:false});
     var path=dir+'/'+crypto.createHash('sha256').update(address).digest('hex');
     var cached,st;
     try{st=fs.statSync(path);cached=image(fs.readFileSync(path));}catch(e){}

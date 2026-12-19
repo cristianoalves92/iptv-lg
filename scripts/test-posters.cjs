@@ -7,7 +7,7 @@ require('../iptv-service/posters')({register(name,fn){run=fn;}},(path,done)=>{
 });
 function lookup(payload){
   let result;
-  run({sender:'com.cristiano.sintoniza.direct',payload,respond(data){result=data;}});
+  run({sender:'io.github.cristianoalves92.sintoniza',payload,respond(data){result=data;}});
   return result;
 }
 assert.equal(lookup({title:'Example'}).returnValue,false);

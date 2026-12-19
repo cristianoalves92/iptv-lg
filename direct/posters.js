@@ -72,7 +72,7 @@ function createPoster(el,meta){
         if(data.url)show(data.url);
       }
       bridge.onservicecallback=finish;
-      bridge.call('luna://com.cristiano.sintoniza.direct.iptv/artwork',JSON.stringify({title:title,year:year,series:series,movie:movie}));
+      bridge.call('luna://io.github.cristianoalves92.sintoniza.iptv/artwork',JSON.stringify({title:title,year:year,series:series,movie:movie}));
     },url?150:600);
   };
 }

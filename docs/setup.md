@@ -32,6 +32,8 @@ These developer tools require an already rooted TV with Homebrew, a verified SSH
 
 The optional hooks are named `65-sintoniza-guide` and `66-sintoniza-key` in `/var/lib/webosbrew/init.d`. The helper directory is `/var/lib/webosbrew/sintoniza`. The app package does not install these hooks.
 
+The helper scripts on master target the Homebrew application ID. For an existing legacy installation, use the scripts from the v1.2.3 tag. The two sets of helpers share startup paths. Installing one replaces the corresponding helper for the other edition.
+
 ### Choosing helpers
 
 Run commands from the repository root on the computer with the configured profile. Only run the commands for the features you want. Installing the app with the standard webOS CLI does not require the SSH scripts.
@@ -43,4 +45,4 @@ Run commands from the repository root on the computer with the configured profil
 
 ## Uninstall
 
-If you installed the optional helpers, remove them first and restart the TV. Remove the app in the launcher or run `ares-install -d tv --remove com.cristiano.sintoniza.direct`. The helper directory may retain channel data. Review it before removing any files. Do not rely on uninstalling the app to securely erase provider credentials.
+If you installed the optional helpers, remove them first and restart the TV. Remove the app in the launcher or run `ares-install -d tv --remove io.github.cristianoalves92.sintoniza`. The helper directory may retain channel data. Review it before removing any files. Do not rely on uninstalling the app to securely erase provider credentials.

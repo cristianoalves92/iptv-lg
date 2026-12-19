@@ -18,22 +18,24 @@ The interface was captured on an LG OLED55C8PLA running webOS 4.4.3. An AI-gener
 
 ## Compatibility
 
-The 1.2.2 TV interface was tested on a rooted LG OLED55C8PLA running webOS 4 (firmware **5.50.70**). The TV loaded the combined DVB and IPTV lineup and all six theme palettes. Preview, save and cancel were tested in English and Portuguese using simulated TV services in a browser. Other models and firmware versions may restrict tuner access, playback or remote keys. This is an independent project with no affiliation to LG.
+The original 1.2.2 TV interface was tested on a rooted LG OLED55C8PLA running webOS 4 (firmware **5.50.70**). The TV loaded the combined DVB and IPTV lineup and all six theme palettes. Preview, save and cancel were tested in English and Portuguese using simulated TV services in a browser. The new Homebrew package ID has not yet been tested on hardware. Other models and firmware versions may restrict tuner access, playback or remote keys. This is an independent project with no affiliation to LG.
 
 ## Install
 
 The current package is **1.2.3**. It includes a fix for saving IPTV source changes from the browser.
 
-1. Open the latest successful [Test and package run](https://github.com/cristianoalves92/iptv-lg/actions/workflows/package.yml), download the **sintoniza-webos** artifact and extract the IPK into `dist/`. You can also [build it locally](#build-and-test).
+1. Download the [Homebrew edition IPK](https://github.com/cristianoalves92/iptv-lg/releases/download/v1.2.3/io.github.cristianoalves92.sintoniza_1.2.3_all.ipk) or open the latest successful [Test and package run](https://github.com/cristianoalves92/iptv-lg/actions/workflows/package.yml), download the **sintoniza-webos** artifact and extract the IPK into `dist/`. You can also [build it locally](#build-and-test).
 2. Install the IPK with a webOS package manager you already use. Alternatively, with a paired webOS CLI profile, run the commands below. Replace `tv` with your profile name.
 3. Open **TV**. If your television exposes the broadcast channel list, the app imports it. Otherwise, add an IPTV source or see [optional tuner integration](docs/setup.md).
 
 ```sh
-ares-install -d tv dist/com.cristiano.sintoniza.direct_1.2.3_all.ipk
-ares-launch -d tv com.cristiano.sintoniza.direct
+ares-install -d tv dist/io.github.cristianoalves92.sintoniza_1.2.3_all.ipk
+ares-launch -d tv io.github.cristianoalves92.sintoniza
 ```
 
-The existing application ID is retained for upgrades. This app does not replace LG Live TV or automatically open at power-on.
+The Homebrew edition uses `io.github.cristianoalves92.sintoniza`. It installs separately from the original `com.cristiano.sintoniza.direct` app. Settings and saved sources do not transfer. To upgrade an existing installation in place, use the [legacy 1.2.3 IPK](https://github.com/cristianoalves92/iptv-lg/releases/download/v1.2.3/com.cristiano.sintoniza.direct_1.2.3_all.ipk). Both editions appear as **TV**. Avoid running both setup panels at once.
+
+ This app does not replace LG Live TV or automatically open at power-on.
 
 ## Set up channels
 
