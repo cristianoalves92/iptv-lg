@@ -2,11 +2,19 @@
 
 A live TV app for LG webOS that combines antenna or cable channels with IPTV in one guide. Browse by channel, category, favorites or recent viewing. When a matching stream is available, the app can fall back to IPTV if the broadcast signal fails.
 
-![English program guide with fictional channels and schedules](docs/guide.png)
+![DVB guide captured on an LG OLED55C8PLA with TVI HD selected](docs/guide.png)
 
-*Browser preview using sample listings. The app appears as **TV** on the launcher.*
+*[Original DVB guide capture](docs/tv/guide-dvb.png) from an LG OLED55C8PLA. Only the video inset uses an AI-generated illustration. The app appears as **TV** on the launcher.*
 
 [Install](#install) · [Pair a browser](#pair-a-browser) · [M3U](#m3u-and-xmltv) · [Xtream](#xtream-codes) · [Lineup](#organize-the-lineup) · [Guide](#tv-guide) · [Themes](#color-themes) · [Troubleshooting](#troubleshooting)
+
+## DVB screenshots
+
+The interface was captured on an LG OLED55C8PLA running webOS 4.4.3. An AI-generated quiz show scene illustrates the video layer in both previews.
+
+| Now playing and up next | Broadcast audio and subtitles |
+| --- | --- |
+| [![Current broadcast and next show](docs/tv/banner.png)](docs/tv/banner.png) | [![Audio language and DVB subtitle options](docs/tv/tracks.png)](docs/tv/tracks.png) |
 
 ## Compatibility
 
@@ -195,6 +203,10 @@ Use the **arrow keys** to preview a theme. The checkmark stays beside the saved 
 ## Optional C8 integration and removal
 
 The normal IPK installation leaves Homebrew startup hooks unchanged. See [setup and privacy](docs/setup.md) for SSH prerequisites, tuner snapshots, automatic DVB guide updates, the physical GUIDE key, removing helpers and uninstalling the app.
+
+## Homebrew Channel
+
+The proposed catalog name is **Sintoniza**. The launcher shows **TV**. Catalog submission is pending. Until approval, use the IPK installation steps above. See the [Homebrew release guide](https://github.com/cristianoalves92/iptv-lg/blob/codex/homebrew-release/homebrew/README.md) for local packaging, checksums, release drafts and submission.
 
 ## Build and test
 
