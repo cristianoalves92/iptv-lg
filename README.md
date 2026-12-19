@@ -10,7 +10,7 @@ A live TV app for LG webOS that combines antenna or cable channels with IPTV in 
 
 ## DVB screenshots
 
-These captures show a broadcast channel on an LG OLED55C8PLA running webOS 4.4.3. The video layer appears black because the TV renders it separately.
+The interface was captured on an LG OLED55C8PLA running webOS 4.4.3. An AI-generated quiz show scene illustrates the video layer in both previews.
 
 | Now playing and up next | Broadcast audio and subtitles |
 | --- | --- |
