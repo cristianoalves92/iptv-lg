@@ -196,6 +196,10 @@ Use the **arrow keys** to preview a theme. The checkmark stays beside the saved 
 
 The normal IPK installation leaves Homebrew startup hooks unchanged. See [setup and privacy](docs/setup.md) for SSH prerequisites, tuner snapshots, automatic DVB guide updates, the physical GUIDE key, removing helpers and uninstalling the app.
 
+## Homebrew Channel
+
+The proposed catalog name is **Sintoniza**. The launcher shows **TV**. Catalog submission is pending. Until approval, use the IPK installation steps above. See the [Homebrew release guide](homebrew/README.md) for local packaging, checksums, release drafts and submission.
+
 ## Build and test
 
 Use Node.js 22, npm and a POSIX shell on Linux, macOS or WSL. Run these commands from the repository root.

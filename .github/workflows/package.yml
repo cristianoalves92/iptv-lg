@@ -19,8 +19,38 @@ jobs:
           node-version: 22
       - run: scripts/test
       - run: scripts/build
+      - name: Prepare Homebrew assets
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            node scripts/homebrew.cjs "$GITHUB_REF_NAME"
+          else
+            node scripts/homebrew.cjs
+          fi
+          cd dist/homebrew
+          sha256sum --check SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: sintoniza-webos
-          path: dist/*.ipk
+          path: dist/homebrew/
           if-no-files-found: error
+  draft:
+    needs: package
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sintoniza-webos
+          path: assets
+      - name: Create a draft release for manual review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd assets
+          sha256sum --check SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --draft --title "Sintoniza $GITHUB_REF_NAME" \
+            --notes "Install the IPK and open TV. Use OK then 0 to pair a browser. No channels or subscriptions are included. See the README for setup and CHANGELOG.md for changes." \
+            *.ipk *.manifest.json SHA256SUMS

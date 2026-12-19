@@ -1,0 +1,30 @@
+title: Sintoniza
+iconUri: https://raw.githubusercontent.com/cristianoalves92/iptv-lg/master/direct/largeIcon.png
+manifestUrl: https://github.com/cristianoalves92/iptv-lg/releases/latest/download/com.cristiano.sintoniza.direct.manifest.json
+category: streaming
+pool: main
+shortDescription: Browse DVB and authorized IPTV channels in one live TV guide.
+description: |
+  Sintoniza appears as **TV** in the LG launcher. Combine scanned broadcast
+  channels with your own authorized M3U or Xtream Codes sources. No streams,
+  subscriptions or provider credentials are included.
+
+  - Browse XMLTV listings and favorites while the current channel keeps playing.
+  - Prefer DVB with IPTV fallback, or press Yellow to choose a feed.
+  - Choose English or Portuguese (Portugal) and one of six color themes.
+
+  Press **OK**, then **0** to pair a browser. On the welcome screen press
+  **OK**. Setup uses unencrypted HTTP, so use a trusted network only.
+  Online poster lookup sends selected program titles to Cinemeta by default.
+  Press **Green** in setup to disable it.
+
+  Tested on a rooted LG OLED55C8PLA running webOS 4.4.3. Tuner access varies
+  by firmware. The optional root-only DVB guide and GUIDE key helpers are
+  installed separately. The IPK does not change boot settings.
+
+  [Setup and controls](https://github.com/cristianoalves92/iptv-lg#readme)
+screenshots:
+  - url: https://raw.githubusercontent.com/cristianoalves92/iptv-lg/master/docs/guide.png
+    caption: Program guide with sample channels and listings
+  - url: https://raw.githubusercontent.com/cristianoalves92/iptv-lg/master/docs/themes.png
+    caption: Color theme preview and channel list

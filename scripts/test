@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-for file in direct/*.js iptv-service/*.js epg/*.js guide-key/*.js; do
+for file in scripts/homebrew.cjs scripts/check-homebrew.cjs direct/*.js iptv-service/*.js epg/*.js guide-key/*.js; do
   case "$file" in direct/guide.js|direct/channels.js) continue ;; esac
   node --check "$file"
 done
