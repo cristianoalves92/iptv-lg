@@ -46,8 +46,52 @@
   }
   document.getElementById('openSetup').onclick=function(e){e.stopPropagation();openSetup();};
   var grid = createGrid(list,function(id){
-    if (!pending) { index=id; tune(); }
-  });
+    if(!pending){
+      if(id===playing && activeSource){grid.hide();return;}
+      index=id; tune();
+    }
+  },guidePreview);
+  var previewToken=0, previewSession=null;
+  var previewLabel=document.getElementById('previewLabel');
+  function guidePreview(open){
+    var token=++previewToken, video=document.getElementById('stream');
+    var panel=document.getElementById('grid');
+    panel.classList.remove('previewing');
+    video.classList.remove('miniature');
+    function show(){
+      if(token!==previewToken || !grid.visible() || !list[playing])return;
+      previewLabel.textContent=list[playing].channelNumber+'　'+list[playing].channelName;
+      panel.classList.add('previewing');
+    }
+    if(!open || !activeSource || playing<0){
+      if(previewSession && session===previewSession){
+        media('setDisplayWindow',{fullScreen:true,displayOutput:{
+          positionX:0,positionY:0,width:1920,height:1080
+        }},function(result){
+          if(!result.returnValue && token===previewToken && session && !pending && !document.hidden){
+            closeBroadcast();
+            index=playing;
+            tune();
+          }
+        });
+      }
+      previewSession=null;
+      return;
+    }
+    if(activeSource.iptv){
+      video.classList.add('miniature');
+      show();
+    }else if(session){
+      previewSession=session;
+      media('setDisplayWindow',{fullScreen:false,displayOutput:{
+        positionX:1472,positionY:32,width:352,height:198
+      }},function(result){
+        if(token!==previewToken || previewSession!==session)return;
+        if(result.returnValue)show();
+        else guidePreview(false);
+      });
+    }
+  }
   function openGrid(mode) {
     tracks.close();
     var id=menu.hidden?playing:index;
@@ -138,6 +182,7 @@
     else digitTimer = setTimeout(confirmNumber,1600);
   }
   function release() {
+    grid.hide();
     invalidate();
     pending=false;
     picker.close();
@@ -251,7 +296,8 @@
         grid.record(playing);
         cancelNumber();
         menu.hidden=true;
-        if(!picker.visible())showCinema(list[playing]);
+        if(grid.visible())guidePreview(true);
+        else if(!picker.visible())showCinema(list[playing]);
         try{localStorage.setItem('lastChannel',list[playing].channelId);}catch(e){}
         watch();
       }
@@ -383,6 +429,7 @@
     if(!menu.hidden && k===403){if(!e.repeat)openThemes();return;}
     if (setup.visible()) {
       if(k===406)toggleLanguage();
+      else if(k===404 && !e.repeat)toggleArtwork();
       else if(k===461 || k===13)setup.close();
       return;
     }

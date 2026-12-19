@@ -46,7 +46,7 @@ function stamp(s){
 }
 exports.xml=function(channels,now){
   var parser=sax.parser(false,{lowercase:true}),map=Object.create(null),names=Object.create(null),events=Object.create(null);
-  var field='',text='',id,p;
+  var field='',text='',id,p,rating=false;
   function norm(n){return n.toLowerCase().replace(/^\w{2}:\s*/,'').replace(/\s+/g,' ').trim();}
   function bind(key,c){if(key)(map[key]||(map[key]=[])).push(c.channelId);}
   channels.forEach(function(c){
@@ -57,15 +57,24 @@ exports.xml=function(channels,now){
   parser.onopentag=function(t){
     if(t.name==='channel')id=t.attributes.id;
     if(t.name==='programme'){
-      id=t.attributes.channel;
+      id=t.attributes.channel;rating=false;
       var a=stamp(t.attributes.start),b=stamp(t.attributes.stop);
       p=map[id] && b>now && a<b && a<now+48*3600000?[a,b,'','']:null;
     }
+    if(p && t.name==='icon' && !p[4]){
+      var src=t.attributes.src||'';
+      if(/^https?:\/\//i.test(src) && src.length<=2048)p[4]=src;
+    }
+    if(t.name==='star-rating')rating=true;
+    if(p && (t.name==='date'||(rating && t.name==='value'))){field=t.name;text='';}
     if(t.name==='display-name'||(p&&(t.name==='title'||t.name==='desc'))){field=t.name;text='';}
   };
   parser.ontext=parser.oncdata=function(s){if(field && text.length<500)text+=s.slice(0,500);};
   parser.onclosetag=function(tag){
+    if(tag==='star-rating')rating=false;
     if(field===tag){
+      if(p && tag==='date' && /^(19|20)\d{2}$/.test(text.trim()))p[5]=text.trim();
+      if(p && tag==='value' && rating && /^\d+(?:\.\d+)?(?:\s*\/\s*\d+)?$/.test(text.trim()))p[6]=text.trim().slice(0,16);
       if(tag==='display-name' && !map[id] && names[norm(text)])bind(id,names[norm(text)]);
       if(p && tag==='title' && !p[2])p[2]=text.trim().slice(0,180);
       if(p && tag==='desc' && !p[3])p[3]=text.trim().slice(0,400);

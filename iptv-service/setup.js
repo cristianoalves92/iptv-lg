@@ -29,7 +29,7 @@ function endpoint(value){
 function changes(d,old){
   var out=[];
   ['m3u','xtream'].forEach(function(kind){
-    var action=d[kind+t('Action')], prev=old.filter(function(s){return kind==='m3u'?s.m3u:s.server;})[0];
+    var action=d[kind+'Action'], prev=old.filter(function(s){return kind==='m3u'?s.m3u:s.server;})[0];
     if(action==='keep'){if(prev)out.push(prev);return;}
     if(action==='remove')return;
     if(action!=='replace')throw Error();

@@ -125,9 +125,17 @@ service.register('page',function(m){
   }
   var rows=[],events={},offset=Number(m.payload.offset)||0;
   Object.keys(cache).forEach(function(k){rows=rows.concat(cache[k].channels);});
+  // Let the first screen use saved channel identities before transferring the EPG.
+  var startup;
+  if(m.payload.startup && !offset && rows.length && rows.length<=500 &&
+     Buffer.byteLength(JSON.stringify(rows))<=180000)startup=rows;
   var page=rows.slice(offset,offset+8);
   page.forEach(function(c){Object.keys(cache).forEach(function(k){
     if(cache[k].events[c.channelId])events[c.channelId]=cache[k].events[c.channelId];
   });});
-  m.respond({returnValue:true,configured:sources.length>0,layout:offset===0?require('./layout').read():undefined,stamp:stamp,loading:loading,local:local,partial:partial || Object.keys(cache).length!==sources.length,total:rows.length,channels:page,events:events});
+  m.respond({returnValue:true,configured:sources.length>0,layout:offset===0?require('./layout').read():undefined,stamp:stamp,loading:loading,local:local,partial:partial || Object.keys(cache).length!==sources.length,total:rows.length,startup:startup,channels:page,events:events});
 });
+
+require('./logos')(service,'/logo-cache');
+require('./logos')(service,'/poster-cache',null,'poster');
+require('./posters')(service);

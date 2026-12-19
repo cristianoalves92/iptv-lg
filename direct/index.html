@@ -1,18 +1,18 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src http: https:; img-src file: http: https:; connect-src file:; script-src file:; style-src file:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src http: https:; img-src data: file: http: https:; connect-src file:; script-src file:; style-src file:">
 <link rel="stylesheet" href="tv.css"><video id="stream" hidden></video><div id="sync" hidden></div><div id="number" hidden></div><aside hidden></aside>
 <section id="welcome" hidden><header>SINTONIZA　 /　 TV</header>
 <h2 data-i18n>Set up your channels</h2><p data-i18n>No broadcast channels found. Scan for channels in LG settings and reopen TV, or connect an IPTV source.</p>
 <button id="pair" data-i18n>OK　 Set up IPTV</button><small data-i18n>Back　 Exit</small></section>
-<section id="grid" hidden></section><section id="tracks" hidden></section><section id="setup" hidden>
+<section id="grid" hidden><div id="previewLabel"></div></section><section id="tracks" hidden></section><section id="setup" hidden>
 <button id="language"></button><header>SINTONIZA　 /　 IPTV</header><h2 data-i18n>Channels and IPTV</h2>
 <p id="setupText"></p><strong id="setupAddress"></strong>
 <p id="pinLabel"></p><div id="setupCode"></div>
 <small data-i18n>Unencrypted HTTP · Use a trusted network only.</small>
-<button id="closeSetup" data-i18n>Back　 ·　 Disconnect</button></section>
+<button id="artSetting"></button><button id="closeSetup" data-i18n>Back　 ·　 Disconnect</button></section>
 <section id="sources" hidden></section><main hidden><header>SINTONIZA　 /　 TV <span id="count"></span></header><button id="openSetup" data-i18n>0　 Set up</button><h1 data-i18n>Channels</h1>
 <nav></nav><button id="openThemes" data-i18n>Red · Themes</button><button id="chooseSource" data-i18n>Yellow · Source</button><footer></footer></main>
 <section id="themes" hidden><header>SINTONIZA　 /　 TV</header>
 <h2 data-i18n>Color themes</h2><div></div><footer></footer></section>
-<script src="language.js"></script><script src="themes.js"></script><script src="discover.js"></script><script src="program.js"></script><script src="sources.js"></script><script src="lineup.js"></script><script src="grid.js"></script><script src="tracks.js"></script><script src="iptv.js"></script><script src="setup.js"></script><script src="direct.js"></script><script src="refresh.js"></script></html>
+<script src="language.js"></script><script src="themes.js"></script><script src="discover.js"></script><script src="program.js"></script><script src="sources.js"></script><script src="lineup.js"></script><script src="logos.js"></script><script src="posters.js"></script><script src="grid.js"></script><script src="tracks.js"></script><script src="iptv.js"></script><script src="setup.js"></script><script src="direct.js"></script><script src="refresh.js"></script></html>

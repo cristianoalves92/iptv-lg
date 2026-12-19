@@ -113,27 +113,44 @@ aside small{display:block;color:#9eb4c3;margin-top:24px}
 img{width:88px;height:53px;object-fit:contain;box-sizing:border-box;padding:5px;background:var(--tile);border-radius:10px;margin-right:15px}
 button b{width:70px}
 button span{width:365px}
-#grid{position:absolute;z-index:5;left:0;right:0;top:0;height:1080px;padding:56px 89px;background:var(--bg);border-radius:0;animation:enter .14s ease-out}
-#grid time{float:right}
-#grid h2{margin:20px 0 25px;font:normal 52px/62px Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.axis,.schedule,.schedule strong{display:flex;align-items:center}
-.axis{height:44px;color:#acc1ca}
+#grid{position:absolute;z-index:5;left:0;top:0;width:1920px;height:1080px;box-sizing:border-box;padding:40px 89px;background:linear-gradient(160deg,var(--panel),var(--bg) 44%);animation:enter .14s ease-out}
+#grid header,#grid footer,.axis,.schedule,.schedule strong,.guideMeta{display:flex;align-items:center}
+#grid header,#grid footer{justify-content:space-between}
+#grid header{height:30px;font-size:22px}
+#grid header span{max-width:1450px;overflow:hidden;text-overflow:ellipsis;white-space:pre}
+#grid time{font-size:25px;letter-spacing:1px;color:var(--text)}
+#grid h2{margin:12px 0;font:normal 56px/64px Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.guideMeta{height:34px;font-size:24px;color:var(--muted)}
+.guideMeta b{background:var(--accent);color:var(--ink);font-size:20px;border-radius:6px;padding:5px 13px;width:auto}
+.guideMeta span{margin-left:20px}
+.guideMeta span+span{border-left:2px solid var(--edge);padding-left:20px}
+#grid p{font-size:26px;line-height:33px;height:66px;margin:12px 0 16px;max-width:1600px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted)}
+.axis{height:48px;color:var(--muted);font-size:22px;border-top:1px solid var(--edge)}
 .axis strong,.schedule strong{width:390px}
-.axis label{width:338px}
+.axis label{width:338px;box-sizing:border-box;padding-left:14px;font-size:22px;letter-spacing:1px}
 .schedule{height:91px}
-.schedule b{width:64px}
-.schedule span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:210px;font-size:23px}
-.selected strong{color:var(--accent)}
-.track{position:relative;width:1352px;height:83px;background:var(--panel);border-radius:3px}
-.track i{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--accent)}
-.tile{position:absolute;box-sizing:border-box;line-height:83px;background:var(--tile);border-right:4px solid var(--bg);text-indent:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:3px;font-size:25px}
-.focus{background:var(--accent);color:var(--ink);font-weight:bold}
-#grid footer{padding:0}
+.schedule strong{height:83px}
+.schedule b{width:64px;color:var(--muted)}
+.schedule strong span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:210px;font-size:24px}
+.selected strong,.selected b{color:var(--accent)}
+.selected strong{box-shadow:inset 4px 0 var(--accent)}
+.track{position:relative;width:1352px;height:83px;background:var(--panel);border-radius:8px}
+.track>small{color:var(--muted);line-height:83px;padding-left:18px}
+.track i{position:absolute;bottom:2px;width:3px;height:12px;background:var(--accent);pointer-events:none;box-shadow:0 0 0 1px var(--bg)}
+.tile{position:absolute;box-sizing:border-box;top:0;height:83px;background:var(--tile);border-right:5px solid var(--bg);overflow:hidden;border-radius:8px;display:flex;flex-direction:column;justify-content:center}
+.tile span,.tile small{pointer-events:none;font-size:26px;line-height:33px;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile small{font-size:20px;line-height:26px;color:var(--muted)}
+.tile.past{opacity:.52}
+.tile.focus{background:var(--accent);color:var(--ink);font-weight:bold}
+.tile.focus small{color:var(--ink)}
+#grid footer{padding:0;margin:20px 0 0;height:48px;color:var(--text);font-size:23px}
+#grid footer span[class]:not([class=""]):before{content:"";display:inline-block;width:15px;height:15px;border-radius:50%;margin-right:12px}
+#grid .red:before{background:#ff7168}
+#grid .green:before{background:#60dd98}
+#grid .yellow:before{background:#ffda50}
+#grid .blue:before{background:#6caeff}
 #number{z-index:8}
 aside img{float:left;width:108px;height:66px;margin-right:20px}
-#grid p{font-size:28px;line-height:36px;height:72px;margin:0 0 22px;max-width:1450px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted)}
-#grid h2{margin-bottom:12px}
-#grid footer{color:var(--muted)}
 aside.cinema{left:0;bottom:0;width:1920px;height:1080px;padding:0;border:0;border-radius:0;box-shadow:none;background:linear-gradient(transparent 36%,var(--fade) 58%,var(--base) 100%);color:var(--text);pointer-events:none}
 .cinema>section,.cinema time{position:absolute;top:60px;font-size:36px;font-weight:bold;text-shadow:0 2px 6px black}
 .cinema>section{left:92px;display:flex;align-items:center}
@@ -194,3 +211,30 @@ main footer:hover{color:var(--accent)}
 #themes button[aria-pressed=true]:after{content:"✓";margin-left:auto;font-size:30px}
 #themes span{width:88px;height:42px;border-radius:10px;margin-right:24px;border:1px solid var(--edge);background:linear-gradient(110deg,var(--bg) 34%,var(--tile) 35%,var(--tile) 63%,var(--accent) 64%)}
 #themes footer{border-top:1px solid var(--edge);padding:24px 0 0;margin-top:30px;font-size:22px;color:var(--muted)}
+
+/* The native tuner is composited below the transparent web app. Keep the
+   352 x 198 viewport clear for both that plane and the existing IPTV video. */
+#stream.miniature{left:1472px;top:32px;width:352px;height:198px}
+#previewLabel{display:none}
+#grid.previewing{
+  background:
+    linear-gradient(var(--bg),var(--bg)) left top/100% 32px no-repeat,
+    linear-gradient(var(--bg),var(--bg)) left 32px/1472px 198px no-repeat,
+    linear-gradient(var(--bg),var(--bg)) right 32px/96px 198px no-repeat,
+    linear-gradient(var(--bg),var(--bg)) left 230px/100% 850px no-repeat;
+}
+#grid.previewing header,#grid.previewing h2,#grid.previewing p{width:1330px}
+#grid.previewing header span{max-width:1070px}
+#grid.previewing #previewLabel{display:block;position:absolute;left:1472px;top:235px;width:352px;line-height:30px;font-size:21px;font-weight:bold;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+#previewLabel:before{content:"";display:inline-block;background:var(--accent);width:10px;height:10px;border-radius:50%;margin-right:12px}
+#grid.previewing:before{content:"";position:absolute;left:1472px;top:32px;width:352px;height:198px;outline:2px solid var(--edge);pointer-events:none}
+#artSetting{font-size:22px;height:48px;color:var(--accent)}
+#grid #guidePoster{display:none;position:absolute;left:89px;top:35px;width:150px;height:225px;padding:0;background:transparent;object-fit:contain}
+#grid.hasPoster #guidePoster{display:block}
+#grid.hasPoster header,#grid.hasPoster h2,#grid.hasPoster .guideMeta,#grid.hasPoster p{margin-left:180px;width:1520px}
+#grid.hasPoster header span{max-width:1250px}
+#grid.previewing.hasPoster header,#grid.previewing.hasPoster h2,#grid.previewing.hasPoster .guideMeta,#grid.previewing.hasPoster p{width:1140px}
+#grid.previewing.hasPoster header span{max-width:900px}
+.cinema>section img+span{display:none}
+.cinema>section img[hidden]+span{display:block;max-width:980px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:16px 24px;margin-right:20px;border-radius:12px;background:var(--badge)}
+.schedule strong img[hidden]+span{max-width:310px}

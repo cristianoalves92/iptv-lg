@@ -18,8 +18,11 @@ function renderProgramme(panel, channel, expanded) {
     panel.className='cinema';
     var brand=line('section','');
     var logo=document.createElement('img');
-    setLogo(logo,channel);
+    setLogo(logo,channel,true);
     brand.appendChild(logo);
+    var fallback=document.createElement('span');
+    fallback.textContent=channel.channelName;
+    brand.appendChild(fallback);
     brand.appendChild(document.createTextNode(channel.channelNumber));
     line('time',clock(now));
     var info=line('article','');

@@ -117,6 +117,10 @@
         var r;
         try{r=JSON.parse(raw);}catch(e){return retry();}
         if(!r || !r.returnValue || Date.now()-started>120000)return retry();
+        if(startApp && r.startup && r.startup.length){
+          publish({channels:r.startup,events:r.events||{},layout:r.layout});
+          boot();
+        }
         if(r.loading){boot();return setTimeout(page,1000);}
         if(!r.channels.length && r.configured!==false)return retry();
         if(r.layout)data.layout=r.layout;
@@ -133,7 +137,7 @@
         if(r.partial)return retry();
         failures=0;
       };
-      var payload={offset:data.channels.length,force:force};
+      var payload={offset:data.channels.length,force:force,startup:!!startApp};
       force=false;
       b.call('luna://com.cristiano.sintoniza.direct.iptv/page',JSON.stringify(payload));
     }
