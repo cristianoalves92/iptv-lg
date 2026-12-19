@@ -2,9 +2,9 @@
 
 A live TV app for LG webOS that combines antenna or cable channels with IPTV in one guide. Browse by channel, category, favorites or recent viewing. When a matching stream is available, the app can fall back to IPTV if the broadcast signal fails.
 
-![English program guide with fictional channels and schedules](docs/guide.png)
+![Program guide with fictional channels and a simulated live preview in the upper right](docs/guide.png)
 
-*Browser preview using sample listings. The app appears as **TV** on the launcher.*
+*Browser preview with fictional listings and an AI-generated quiz show in the live TV window. The app appears as **TV** on the launcher.*
 
 [Install](#install) · [Pair a browser](#pair-a-browser) · [M3U](#m3u-and-xmltv) · [Xtream](#xtream-codes) · [Lineup](#organize-the-lineup) · [Guide](#tv-guide) · [Themes](#color-themes) · [Troubleshooting](#troubleshooting)
 

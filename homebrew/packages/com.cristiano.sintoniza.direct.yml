@@ -25,7 +25,7 @@ description: |
   [Setup and controls](https://github.com/cristianoalves92/iptv-lg#readme)
 screenshots:
   - url: https://raw.githubusercontent.com/cristianoalves92/iptv-lg/master/docs/guide.png
-    caption: Program guide with sample channels and listings
+    caption: Program guide with sample channels and a simulated live preview
   - url: https://raw.githubusercontent.com/cristianoalves92/iptv-lg/master/docs/themes.png
     caption: Color theme preview and channel list
   - url: https://raw.githubusercontent.com/cristianoalves92/iptv-lg/master/docs/tv/banner.png
